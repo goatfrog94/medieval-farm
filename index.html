@@ -261,6 +261,55 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
 #pop .legend{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:13px}
 #pop .legend img{width:20px;height:20px;vertical-align:-5px;margin-right:3px;border-radius:3px}
 .sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:3px;border:1px solid #0003}
+
+/* ---------- start screen: welcome and saved game */
+#topCards{grid-column:1/-1;display:grid;gap:14px}
+.welcome{border:3px solid var(--wheat);background:var(--hl)}
+.welcome h2,.savecard h2{font-size:24px}
+.welcome p,.savecard p{margin:6px 0}
+.welcome .row,.savecard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.savecard{border-left:6px solid var(--head)}
+.savecard .who{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+
+/* ---------- results at the end */
+#ovbox[data-kind=end]{width:min(1080px,calc(100% - 40px))}
+.res-top{display:flex;gap:10px}
+.res-p{flex:1;border:1px solid var(--line);border-top:7px solid;border-radius:12px;padding:8px 10px 10px;background:var(--panel2);text-align:center;min-width:0}
+.res-p.win{background:var(--hl);border-color:var(--wheat);border-top-color:var(--pc)}
+.res-p .rk{font-family:Jua,sans-serif;font-size:18px}
+.res-p .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res-p .tt{font-family:Jua,sans-serif;font-size:42px;line-height:1.05}
+.res-p .tt small{font-size:18px}
+.res-p .bst{font-size:12.5px;color:var(--soft)}
+.res-why{font-size:16.5px;font-weight:700;margin:2px 0;border-left:5px solid var(--wheat);padding:2px 10px}
+.res-tab td,.res-tab th{padding:4px 10px;vertical-align:middle;text-align:center}
+.res-tab td.c,.res-tab th:first-child{text-align:left;width:150px}
+.res-tab th{font-size:14px}
+.res-tab td.c{text-align:left;font-weight:700;white-space:nowrap}
+.res-tab td small{display:block;font-size:11.5px;color:var(--soft);font-weight:400;line-height:1.2}
+.res-tab td b{font-size:16px}
+.res-tab td.neg b{color:var(--accent)}
+.res-tab td.lead{background:light-dark(#fbf3d4,#3a3520)}
+.res-tab tr.sum td{border-top:2px solid var(--ink);font-family:Jua,sans-serif;font-size:19px}
+.res-tab td .ic{width:18px;height:18px;vertical-align:-4px}
+
+/* ---------- guide for the first game */
+#tut{position:absolute;z-index:45;width:300px;background:#fffbe8;color:#2a2410;border:3px solid var(--wheat);border-radius:14px;padding:10px 12px 8px;box-shadow:0 10px 30px #0007;font-size:14.5px;line-height:1.45}
+#tut .t{display:block;font-family:Jua,sans-serif;font-size:19px;margin-bottom:3px}
+#tut p{margin:0}
+#tut .tr{display:flex;gap:6px;justify-content:flex-end;align-items:center;margin-top:8px}
+#tut .tr .off{margin-right:auto;background:none;border:0;color:#7a6a40;text-decoration:underline;font-size:12.5px;padding:0 2px;min-height:26px}
+#tut .tr button{min-height:30px;padding:1px 12px;font-size:13.5px;color:#2a2410;background:#fff;border-color:#d8c88e}
+#tut .tr button.main{background:var(--head);color:var(--headink);border-color:var(--head)}
+#tut::before{content:"";position:absolute;width:0;height:0;border:10px solid transparent}
+#tut[data-side=right]::before{left:-20px;top:18px;border-right-color:var(--wheat)}
+#tut[data-side=left]::before{right:-20px;top:18px;border-left-color:var(--wheat)}
+#tut[data-side=below]::before{top:-20px;left:24px;border-bottom-color:var(--wheat)}
+#tut[data-side=above]::before{bottom:-20px;left:24px;border-top-color:var(--wheat)}
+#tut[data-side=none]::before{display:none}
+.tut-hl{outline:4px solid var(--wheat)!important;outline-offset:2px;animation:tutpulse 1.2s ease-in-out infinite}
+@keyframes tutpulse{50%{outline-color:#ff8a1e}}
+@media (prefers-reduced-motion:reduce){.tut-hl{animation:none}}
 </style>
 </head>
 <body>
@@ -272,12 +321,20 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
     <button role="tab" id="tabLab" aria-selected="false">실험실</button>
   </div>
   <div id="panePlay" class="grid">
+    <div id="topCards" hidden>
+      <div class="card welcome" id="welcomeCard" hidden>
+        <h2>처음 오셨나요?</h2>
+        <p>컴퓨터 1명과 한 판 하면서, 첫 해 동안 할 일을 하나씩 짚어 드려요. 안내가 끝나면 그대로 이어서 끝까지 해요.</p>
+        <div class="row"><button class="main" id="tutStart1">안내 받으며 시작</button><button id="tutNo">괜찮아요, 바로 할게요</button></div>
+      </div>
+      <div class="card savecard" id="saveCard" hidden></div>
+    </div>
     <div class="card">
       <h2 style="font-size:26px">누가 하나요?</h2>
       <p class="hint">한 화면에서 돌아가며 해요. 컴퓨터와 하려면 자리를 "컴퓨터"로 바꾸세요.</p>
       <label>인원 <select id="pc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
       <div id="seats"></div>
-      <div style="margin-top:12px"><button class="main" id="startBtn">게임 시작</button></div>
+      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="main" id="startBtn">게임 시작</button><button id="tutStart2" title="컴퓨터 1명과, 첫 해 동안 할 일을 짚어 주는 판">안내 받으며 시작</button></div>
       <p class="numnote" id="numNote"></p>
     </div>
     <div class="card howto" id="howto">
@@ -349,10 +406,12 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
   <div id="ov" hidden><div id="ovbox" role="dialog" aria-modal="true"></div></div>
   <div id="pop" hidden role="tooltip"></div>
   <div id="cardshow" hidden aria-live="polite"></div>
+  <div id="tut" hidden role="dialog" aria-live="polite" aria-label="안내"></div>
  </div>
 </div>
 
 <script>
+const ENGINE_VER='417eea5b46';
 // ===ENGINE START===
 const SPACES = [
   {id:'expand', name:'땅 넓히기', desc:'타일 2장 뽑아 1장 더 붙이기', fogDesc:'내 땅 옆 땅 2칸 가져오기'},
@@ -1243,26 +1302,29 @@ function readPlayers(){ return [...document.querySelectorAll('.seat')].map((s,i)
 
 $('startBtn').onclick=()=>{
   cfg={players:readPlayers(),settings:readSettings()};
-  newGame();
+  tutSet(false); newGame();
 };
 function freshSeed(){ const v=parseInt($('seed').value,10); if(!isNaN(v)) return v; const a=new Uint32Array(1); try{crypto.getRandomValues(a);}catch(e){a[0]=Math.floor(Math.random()*4294967295);} return (a[0]%2000000000)+1; }
 function newGame(){
   cfg.seed=freshSeed();
-  answers=[]; g=new Game(cfg); g.start(); viewPid=null; lastHuman=null; flash={}; gotFlash=null; endCardShow();
+  answers=[]; g=new Game(cfg); g.start(); tutReset(); enterGame(); saveNow();
+}
+function enterGame(){
+  viewPid=null; lastHuman=null; flash={}; gotFlash=null; endCardShow();
   $('setupView').hidden=true; $('game').hidden=false; document.documentElement.classList.add('playing'); fit();
   ui={mode:null,pay:'wood'}; closeOv(); after();
 }
-$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); g=null; closeOv(); hidePop(true); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); numNote(); };
+$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); if(g&&!g.over) saveNow(); g=null; closeOv(); hidePop(true); tutHide(); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); numNote(); topCardsUI(); };
 $('undoBtn').onclick=()=>{
   let i=answers.length-1; while(i>=0 && !answers[i].h) i--;
   if(i<0) return;
   clearTimeout(botTimer); endCardShow(); flash={}; gotFlash=null;
   const keep=answers.slice(0,i); answers=[]; g=new Game(cfg); g.start();
   keep.forEach(a=>{ answers.push(a); g.answer(a.a); });
-  ui={mode:null,pay:'wood'}; render();
+  ui={mode:null,pay:'wood'}; render(); saveNow();
   if(g.pending && g.pending.type!=='end' && !g.players[g.pending.pid].human) after();
 };
-function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; const s=snap(); g.answer(ans); after(diff(s)); }
+function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; const s=snap(); g.answer(ans); saveNow(); after(diff(s)); }
 // ---------- what just happened: workers placed, cards put down (so nobody's turn flies past unseen)
 // speed of computer turns: wait before each worker is placed, wait between smaller choices, how long a put-down card stays big
 const SPEEDS={normal:{place:900,step:220,card:1800},fast:{place:320,step:70,card:900},skip:{place:0,step:0,card:0}};
@@ -1282,7 +1344,8 @@ function after(ev){
   if(ev){ const now=performance.now(); ev.places.forEach(e=>{ flash[e.id]={pid:e.pid,t0:now}; });
     ev.cards.forEach(e=>{ if(showCardsFor(e.pid)) cardQ.push(e); }); }
   render(); pumpCards();
-  const P=g.pending; if(!P||P.type==='end') return;
+  const P=g.pending; if(P&&P.type==='end'&&!g.endShown){ g.endShown=true; clearSave(); noteBest(); const gg=g; setTimeout(()=>{ if(g===gg&&$('ov').hidden) openEnd(); },900); }
+  if(!P||P.type==='end') return;
   if(!g.players[P.pid].human){
     const S=speed(); const d=P.type==='worker'?S.place:S.step;
     const go=()=>{ if(!g||g.pending!==P) return; if(cardBusy){ botTimer=setTimeout(go,120); return; } send(botAnswer(g)); };
@@ -1323,7 +1386,7 @@ const DW=1480, DH=840;
 function fit(){ if($('game').hidden) return; const W=innerWidth, H=innerHeight;
   const z=Math.max(0.5,Math.min(1.6,W/DW,H/DH)); const st=$('stage');
   st.style.width=(W/z)+'px'; st.style.height=(H/z)+'px'; st.style.transform=`scale(${z})`; st.dataset.z=z; if($('board').children.length) fitBoard(); }
-addEventListener('resize',fit);
+addEventListener('resize',()=>{ fit(); tutUpdate(); });
 const zoom=()=>+($('stage').dataset.z||1);
 
 // ---------- art
@@ -1427,7 +1490,7 @@ function cardMini(id,hand){ const c=CARD[id];
 function renderPrompt(){
   const P=g.pending, el=$('prompt');
   if(!P) { el.innerHTML='<p>진행 중…</p>'; return; }
-  if(P.type==='end'){ el.style.borderLeftColor='var(--wheat)'; el.innerHTML=`<h3>끝! ${g.winners.map(i=>esc(g.players[i].name)).join(', ')} 이겼어요</h3><div class="row"><button class="main" data-showend>점수표 보기</button><button data-again>같은 설정으로 새 판</button></div>`; return; }
+  if(P.type==='end'){ el.style.borderLeftColor='var(--wheat)'; el.innerHTML=`<h3>끝! ${g.winners.map(i=>esc(g.players[i].name)).join(', ')} 이겼어요</h3><div class="row"><button class="main" data-showend>결과 보기</button><button data-again>같은 설정으로 새 판</button></div>`; return; }
   const p=g.players[P.pid]; el.style.borderLeftColor=p.color;
   const nm=`<i class="dot" style="background:${p.color}"></i> ${esc(p.name)}`;
   const note=lastWinterNote();
@@ -1468,7 +1531,7 @@ function renderPrompt(){
 }
 $('prompt').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b||!g) return;
-  if('again' in b.dataset){ newGame(); return; }
+  if('again' in b.dataset){ tutSet(false); newGame(); return; }
   if('showend' in b.dataset){ openEnd(); return; }
   if(b.dataset.pop) return;
   if(!g.pending) return;
@@ -1490,8 +1553,8 @@ $('prompt').addEventListener('click',e=>{
 });
 
 // ---------- overlay: choosing cards, end table, log, help
-function closeOv(){ $('ov').hidden=true; $('ovbox').innerHTML=''; $('ovbox').dataset.kind=''; }
-function openOv(kind,html){ $('ovbox').dataset.kind=kind; $('ovbox').innerHTML=html; $('ov').hidden=false; }
+function closeOv(){ $('ov').hidden=true; $('ovbox').innerHTML=''; $('ovbox').dataset.kind=''; tutUpdate(); }
+function openOv(kind,html){ $('ovbox').dataset.kind=kind; $('ovbox').innerHTML=html; $('ov').hidden=false; tutUpdate(); }
 function renderOv(){
   const P=g&&g.pending; const k=$('ovbox').dataset.kind;
   const human=P&&P.type!=='end'&&g.players[P.pid]?.human;
@@ -1507,7 +1570,10 @@ function renderOv(){
 $('ovbox').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
   if('closeov' in b.dataset){ closeOv(); return; }
-  if('again' in b.dataset){ closeOv(); newGame(); return; }
+  if('again' in b.dataset){ closeOv(); tutSet(false); newGame(); return; }
+  if('home' in b.dataset){ closeOv(); $('homeBtn').click(); return; }
+  if('openlog' in b.dataset){ openLog(); return; }
+  if('tutoggle' in b.dataset){ tutSet(!tut.on); if(tut.on){ tut.seen={}; tut.from=g.year; } saveNow(); closeOv(); render(); return; }
   if('hideov' in b.dataset){ ui.ovClosed=true; closeOv(); return; }
   const P=g&&g.pending; if(!P) return;
   if(b.dataset.keep){ const id=+b.dataset.keep; ui.keep=ui.keep||[]; if(ui.keep.includes(id)) ui.keep=ui.keep.filter(x=>x!==id); else if(ui.keep.filter(x=>CARD[x].kind===CARD[id].kind).length<3) ui.keep.push(id); renderOv(); return; }
@@ -1516,17 +1582,175 @@ $('ovbox').addEventListener('click',e=>{
   if('skip' in b.dataset){ send({skip:true}); return; }
   if('back' in b.dataset){ closeOv(); send({back:true}); return; }
 });
+
+// ---------- results at the end
+const jo=(w,a,b)=>{ const c=(w||'').charCodeAt(w.length-1); return w+((c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28)?a:b); };
+const BEST_KEY='farmBestSolo';
+function noteBest(){ g.bestBefore=null; if(g.n!==1||!g.players[0].human) return;
+  try{ const b=parseInt(localStorage.getItem(BEST_KEY),10); g.bestBefore=isNaN(b)?null:b; const t=g.results[0].total; if(g.bestBefore==null||t>g.bestBefore) localStorage.setItem(BEST_KEY,String(t)); }catch(e){} }
+function resRows(){
+  const sc=g.results, P=g.players;
+  const pts=k=>i=>k==='ani'?sc[i].sheep+sc[i].pig+sc[i].cow:sc[i][k];
+  const cardsTxt=i=>{ const l=P[i].played.filter(id=>CARD[id].pts||CARD[id].name==='허수아비').map(id=>CARD[id].name); return l.length?(l.length>2?`${l.slice(0,2).join('·')} 외 ${l.length-2}장`:l.join('·')):`점수 카드 없음`; };
+  const bigTxt=i=>{ const l=[...(P[i].bigs||[]).map(id=>BIG[id].name),P[i].church?`성당 ${P[i].church}번`:''].filter(Boolean); return l.length?l.join('·'):'안 지음'; };
+  return [
+    ['land','땅',pts('land'),i=>`${g.land(i).length}칸, 1칸 1점`],
+    ['fields','밭',pts('fields'),i=>`${g.fields(i).length}개, 1개 1점 더`],
+    ['ani','가축',pts('ani'),i=>`양 ${P[i].animals.sheep}·돼지 ${P[i].animals.pig}·소 ${P[i].animals.cow}`],
+    ['workers','일꾼',pts('workers'),i=>`${P[i].workers}명, 1명 2점`],
+    ['cards','카드',pts('cards'),cardsTxt],
+    ...(g.o.bigBuild?[['big','큰 공사',pts('big'),bigTxt]]:[]),
+    ['debt','빚',pts('debt'),i=>`빚 카드 ${P[i].debt}장`],
+  ];
+}
+function whyLines(order){
+  const sc=g.results, P=g.players, nm=i=>esc(P[i].name), rows=resRows();
+  const ahead=(w,r)=>rows.map(([k,l,f])=>[l,f(w)-f(r)]).filter(d=>d[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([l,d])=>l==='빚'?`빚을 덜 져서 ${d}점`:`${l}에서 ${d}점`).join(', ');
+  if(g.n===1){ const t=sc[0].total, b=g.bestBefore;
+    const best=!P[0].human?'':b==null?' 혼자 한 판의 첫 기록이에요.':t>b?` 지금까지 혼자 한 판 중 가장 높은 점수예요! (전에는 ${b}점)`:` 지금까지 혼자 한 최고 점수는 ${b}점이에요.`;
+    const top=rows.map(([k,l,f])=>[l,f(0)]).sort((a,b)=>b[1]-a[1])[0];
+    return [`혼자 해서 ${t}점이에요. 가장 많이 번 건 ${top[0]} ${top[1]}점이에요.${best}`]; }
+  const w=order[0], r=order[1], out=[];
+  if(g.winners.length>1) out.push(`${g.winners.map(nm).join('·')} 모두 ${sc[w].total}점에 남은 음식·곡식까지 같아서 공동 1등이에요.`);
+  else if(sc[w].total===sc[r].total) out.push(`${nm(w)}·${nm(r)} 모두 ${sc[w].total}점이었는데, 남은 음식과 곡식이 더 많은 ${jo(nm(w),'이','가')} 이겼어요.`);
+  else { const a=ahead(w,r); out.push(`${jo(nm(w),'이','가')} ${sc[w].total-sc[r].total}점 차이로 이겼어요.${a?` 2등 ${nm(r)}보다 ${a} 앞섰어요.`:''}`); }
+  const h=order.find(i=>P[i].human&&!g.winners.includes(i));
+  if(h!=null&&P.some(p=>!p.human||p.id!==h)){ const a=rows.map(([k,l,f])=>[l,f(w)-f(h)]).filter(d=>d[1]>0).sort((x,y)=>y[1]-x[1])[0];
+    if(a) out.push(`${nm(h)}: 1등보다 ${a[0]==='빚'?`빚 때문에 ${a[1]}점`:`${a[0]} 점수가 ${a[1]}점`} 적었어요. 다음 판엔 여기부터 챙겨 보세요.`); }
+  return out;
+}
 function openEnd(){
-  const sc=g.results; const cols=[['land','땅'],['fields','밭'],['sheep','양'],['pig','돼지'],['cow','소'],['workers','일꾼'],['cards','카드'],...(g.o.bigBuild?[['big','큰 공사']]:[]),['debt','빚'],['total','합계']];
-  openOv('end',`<h3>끝! ${g.winners.map(i=>esc(g.players[i].name)).join(', ')} 이겼어요</h3>
-  <div class="scroll" style="width:760px"><table><thead><tr><th>이름</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
-  ${sc.map((s,i)=>`<tr class="${g.winners.includes(i)?'win':''}"><td><i class="dot" style="background:${COLORS[i]}"></i> ${esc(g.players[i].name)}</td>${cols.map(c=>`<td>${s[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="hint" style="max-width:760px">땅 1칸 1점, 밭 1개 1점 더. 가축은 종류마다 1~2마리 1점, 3~5마리 2점, 6마리 이상 3점, 없으면 -1점. 일꾼 1명 2점.${g.o.bigBuild?` 큰 공사: 돌집 ${g.o.housePts}점, 방앗간 1점 + 곳간 곡식 3개마다 1점(4점까지), 성당 보태기 1번에 2점.`:''} 빚 1장 -${g.o.debtPoints}점.</p>
-  <div class="row"><button class="main" data-again>같은 설정으로 새 판</button><button data-closeov>지도 보기</button></div>`); }
+  if(!g||!g.results) return;
+  const sc=g.results, P=g.players, key=i=>sc[i].total*1000+sc[i].tie;
+  const order=sc.map((_,i)=>i).sort((a,b)=>key(b)-key(a));
+  const rank={}; order.forEach((i,k)=>{ rank[i]=k>0&&key(i)===key(order[k-1])?rank[order[k-1]]:k+1; });
+  const rows=resRows();
+  const bestCat=i=>{ const t=rows.map(([k,l,f])=>[l,f(i)]).sort((a,b)=>b[1]-a[1])[0]; return `가장 큰 점수: ${t[0]} ${t[1]}점`; };
+  const tops=order.map(i=>`<div class="res-p${g.winners.includes(i)&&g.n>1?' win':''}" style="border-top-color:${P[i].color};--pc:${P[i].color}"><div class="rk">${g.n>1?`${rank[i]}등`:'혼자 한 판'}${g.winners.includes(i)&&g.n>1?' 🏆':''}</div><div class="nm"><i class="dot" style="background:${P[i].color}"></i> ${esc(P[i].name)}${P[i].human||P[i].name.includes('컴퓨터')?'':' (컴퓨터)'}</div><div class="tt">${sc[i].total}<small>점</small></div><div class="bst">${bestCat(i)}</div></div>`).join('');
+  const body=rows.map(([k,l,f,d])=>{ const v=order.map(f), mx=Math.max(...v), all=v.every(x=>x===mx);
+    return `<tr><td class="c">${l}</td>${order.map(i=>{ const x=f(i); return `<td class="${x<0?'neg':''}${g.n>1&&!all&&x===mx?' lead':''}"><b>${x>0&&k!=='debt'?'':''}${x}점</b><small>${esc(d(i))}</small></td>`; }).join('')}</tr>`; }).join('');
+  openOv('end',`<h3>끝! ${g.n>1?`${g.winners.map(i=>esc(P[i].name)).join(', ')} 이겼어요`:'한 판을 마쳤어요'}</h3>
+  <div class="res-top">${tops}</div>
+  ${whyLines(order).map(t=>`<p class="res-why">${t}</p>`).join('')}
+  <div class="ovscroll"><table class="res-tab"><thead><tr><th>점수 나눠 보기</th>${order.map(i=>`<th><i class="dot" style="background:${P[i].color}"></i> ${esc(P[i].name)}</th>`).join('')}</tr></thead><tbody>${body}
+  <tr class="sum"><td class="c">합계</td>${order.map(i=>`<td>${sc[i].total}점</td>`).join('')}</tr></tbody></table></div>
+  <p class="hint">가축은 종류마다 1~2마리 1점, 3~5마리 2점, 6마리 이상 3점, 한 마리도 없으면 -1점이에요.${g.o.bigBuild?` 큰 공사는 돌집 ${g.o.housePts}점, 방앗간 1점에 곳간 곡식 3개마다 1점 더(4점까지), 성당 보태기 1번에 2점.`:''} 빚 카드 1장에 -${g.o.debtPoints}점.</p>
+  <div class="row"><button class="main" data-again>같은 설정으로 새 판</button><button data-home>처음 화면</button><button data-openlog>전체 기록</button><button data-closeov>지도 보기</button><span class="hint">판 번호 ${g.seed}</span></div>`); }
+
+// ---------- saving: the game is kept after every move, so closing the window loses nothing
+const SAVE_KEY='farmSave1';
+function saveNow(){ if(!g||!cfg) return; if(g.over){ clearSave(); return; }
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify({v:ENGINE_VER,at:Date.now(),y:g.year,s:g.phase==='winter'?3:g.season,cfg,answers,tut:{on:tut.on,seen:tut.seen,from:tut.from}})); }catch(e){} }
+function readSave(){ try{ const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return s&&s.cfg&&Array.isArray(s.cfg.players)&&Array.isArray(s.answers)?s:null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} }
+const TUT_FLAG='farmGuide';
+function tutFlag(){ try{ return localStorage.getItem(TUT_FLAG)||''; }catch(e){ return 'x'; } }
+function setTutFlag(v){ try{ localStorage.setItem(TUT_FLAG,v); }catch(e){} }
+function topCardsUI(){
+  const s=readSave(), sc=$('saveCard');
+  if(s){ const ok=s.v===ENGINE_VER, d=new Date(s.at||0), two=n=>String(n).padStart(2,'0');
+    const when=`${d.getMonth()+1}월 ${d.getDate()}일 ${two(d.getHours())}:${two(d.getMinutes())}`;
+    const where=`${s.y||1}년째 ${['봄','여름','가을','겨울'][s.s|0]||''}`;
+    const who=s.cfg.players.map((p,i)=>`<span><i class="dot" style="background:${COLORS[i]}"></i> ${esc(p.name||PNAMES[i])}${p.human||(p.name||'').includes('컴퓨터')?'':' (컴퓨터)'}</span>`).join('');
+    sc.innerHTML=ok?`<h2>하던 판이 있어요 · ${where}</h2><p class="who">${who}</p><p class="hint">${when}에 마지막으로 둔 판이에요. 새 게임을 시작하면 이 판은 지워져요.</p><div class="row"><button class="main" id="resumeBtn">이어하기</button><button id="dropSave">이 판 지우기</button></div>`
+      :`<h2>예전에 하던 판이 남아 있어요</h2><p>그사이 게임 규칙이 바뀌어서 이어할 수 없어요. 새 판으로 시작해 주세요.</p><div class="row"><button id="dropSave">지우기</button></div>`;
+    sc.hidden=false; }
+  else sc.hidden=true;
+  $('welcomeCard').hidden=tutFlag()!=='';
+  $('topCards').hidden=sc.hidden&&$('welcomeCard').hidden;
+}
+$('topCards').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.id==='resumeBtn') resumeGame();
+  else if(b.id==='dropSave'){ clearSave(); topCardsUI(); }
+  else if(b.id==='tutStart1') startGuided();
+  else if(b.id==='tutNo'){ setTutFlag('skip'); topCardsUI(); } });
+$('tutStart2').onclick=()=>startGuided();
+function resumeGame(){
+  const s=readSave(); if(!s||s.v!==ENGINE_VER){ topCardsUI(); return; }
+  try{ cfg=s.cfg; answers=[]; g=new Game(cfg); g.start();
+    for(const a of s.answers){ if(!g.pending||g.pending.type==='end') throw new Error('save runs past the game'); answers.push(a); g.answer(a.a); }
+    if(!g.pending||g.over) throw new Error('save already over');
+  }catch(e){ g=null; clearSave(); topCardsUI(); $('saveCard').innerHTML='<h2>하던 판을 열지 못했어요</h2><p>저장된 판이 망가져서 이어할 수 없어요. 새 판으로 시작해 주세요.</p>'; $('saveCard').hidden=false; $('topCards').hidden=false; return; }
+  tut={on:false,seen:{},from:1,cur:null,...(s.tut||{})}; tut.cur=null;
+  enterGame();
+}
+function startGuided(){ setTutFlag('started'); cfg={players:[{name:'나',human:true},{name:'컴퓨터',human:false}],settings:readSettings()}; tutSet(true); newGame(); }
+
+// ---------- guide for the first game: short notes beside what to press, only on a person's own turn
+let tut={on:false,seen:{},from:1,cur:null};
+function tutSet(v){ tut.on=!!v; tut.cur=null; }
+function tutReset(){ tut.seen={}; tut.cur=null; tut.from=g?g.year:1; }
+function tutHide(){ $('tut').hidden=true; document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl')); }
+const spaceEl=id=>id&&document.querySelector(`#board .sp[data-space="${id}"]`);
+const REC_WHY={expand:'땅이 넓어야 밭과 목장을 만들 수 있어요.',plow:'밭이 있어야 곡식을 키울 수 있어요.',fish:'겨울에 먹을 음식을 모아 둬요.',wood:'나무로 땅을 사고 목장을 지어요.'};
+const tutRec=P=>P&&P.options&&['expand','plow','fish','wood'].find(id=>P.options.includes(id));
+const tutTaken=pid=>g.phase==='work'?g.spaces.map(s=>s.id).find(id=>g.occupied[id]!=null&&g.occupied[id]!==pid):null;
+const firstWorker=p=>g.year===tut.from&&g.season===0&&g.left[p.id]===p.workers;
+const TUT=[
+  {id:'keep',when:P=>P.type==='keep',at:()=>$('ovbox'),hl:()=>[],side:['left','right','none'],t:'처음 카드 고르기',
+   p:()=>'재주 카드 4장 중 3장, 도구 카드 4장 중 3장을 남겨요. 카드는 나중에 내려놓아야 힘이 생겨요. 처음엔 끌리는 걸로 골라도 괜찮아요.'},
+  {id:'buy',when:P=>P.type==='claim'&&P.buy&&!P.woodOnly,at:()=>$('prompt'),side:['inboard','below'],t:'땅 사기',
+   p:()=>'철마다 한 번, 나무 1이나 음식 1을 내고 내 땅 바로 옆 칸을 살 수 있어요. 지도의 노란 점선 칸을 눌러 보세요. 풀밭엔 밭과 목장을 만들고, 숲은 나무, 돌밭은 돌, 개울은 음식을 더 벌게 해 줘요.'},
+  {id:'work1',when:(P,p)=>P.type==='worker'&&firstWorker(p)&&!!tutRec(P),at:()=>spaceEl(tutRec(g.pending)),side:['right','below'],t:'일꾼 보내기',
+   p:()=>{ const r=tutRec(g.pending); return `왼쪽에 노랗게 빛나는 칸이 지금 일꾼을 보낼 수 있는 곳이에요. 이 칸 「${SPACE[r].name}」에 보내 보세요. ${REC_WHY[r]}`; }},
+  {id:'take',when:P=>P.type==='claim'&&!P.buy,at:()=>$('prompt'),side:['inboard','below'],t:'땅 가져오기',
+   p:()=>'지도에서 노란 점선 칸을 눌러요. 고른 칸이 내 땅이 되고, 그 옆의 안개가 걷혀요.'},
+  {id:'plowpick',when:P=>P.type==='pick'&&P.purpose==='plow',at:()=>$('prompt'),side:['inboard','below'],t:'밭 갈기',
+   p:()=>'지도에서 밭으로 바꿀 내 땅(노란 칸)을 눌러요. 밭에 씨를 뿌려야 곡식이 자라요.'},
+  {id:'taken',when:(P,p)=>P.type==='worker'&&!!tutTaken(p.id),at:()=>spaceEl(tutTaken(g.pending.pid)),side:['right','below'],ok:true,t:'다른 사람이 간 칸',
+   p:()=>'컴퓨터도 돌아가며 일꾼을 보내요. 누가 와 있는 칸은 이번 철에는 못 가요. 철이 바뀌면 모든 칸이 다시 비어요.'},
+  {id:'food',when:(P,p)=>P.type==='worker'&&!firstWorker(p),at:()=>$('wfood'),hl:()=>[$('wfood'),spaceEl('fish')],side:['below'],ok:true,t:'겨울 준비',
+   p:()=>`맨 위 띠는 겨울까지 남은 철과 낼 음식이에요. 가을이 끝나면 겨울이 오고, 일꾼 1명당 음식 ${g.fpw()}개를 내요. 모자라면 1개마다 빚 카드(-${g.o.debtPoints}점)를 받아요. 「물고기 잡기」 같은 칸에서 음식을 모아 두세요.`},
+  {id:'cards',when:(P,p)=>P.type==='worker'&&P.options.includes('cards')&&p.hand.length>0&&p.played.length===0&&(g.season>=1||g.year>tut.from),at:()=>spaceEl('cards'),hl:()=>[spaceEl('cards'),document.querySelector('#me .mcs')],side:['right','below'],ok:true,t:'카드는 내려놓아야 힘이 생겨요',
+   p:()=>'오른쪽 아래 점선 테두리 카드는 아직 손에 든 카드예요. 「카드 내려놓기」 칸에 일꾼을 보내면 2장까지 내려놓을 수 있어요.'},
+  {id:'cardpick',when:P=>P.type==='cards'&&$('ovbox').dataset.kind==='cards',at:()=>$('ovbox'),hl:()=>[],side:['left','right','none'],t:'카드 내려놓기',
+   p:()=>'내려놓을 카드를 누르세요. 재주 카드는 첫 장이 공짜, 그다음부터 음식 1개예요. 도구 카드는 카드 위쪽에 적힌 값을 내요.'},
+  {id:'sow',when:P=>P.type==='worker'&&P.options.includes('sow'),at:()=>spaceEl('sow'),side:['right','below'],ok:true,t:'씨 뿌리기',
+   p:()=>`빈 밭과 곡식이 있어요. 「씨 뿌리기」에서 곡식 1개를 뿌리면 그 밭에 곡식 ${g.o.sowAmount}개가 쌓이고, 겨울에 거둬들여요.`},
+  {id:'feed',when:P=>P.type==='feed',at:()=>$('prompt'),side:['below'],t:'겨울: 식구 먹이기',
+   p:()=>`밭의 곡식은 방금 거둬들였어요. 이제 일꾼마다 음식을 내요. 모자라면 곡식을 음식으로 바꾸거나 가축을 잡아 채워요. 다 됐으면 「먹이기」를 눌러요.${g.o.storeBase>0?' 곳간에 다 못 들어가는 곡식·나무·돌은 버려져요.':''}`},
+  {id:'done',when:P=>g.year>tut.from&&(P.type==='worker'||P.type==='claim'),at:()=>$('prompt'),side:['below'],ok:'안내 마치기',fin:true,t:'첫 해를 넘겼어요!',
+   p:()=>'이제부터는 마음대로 해 보세요. 2년째부터 「식구 늘리기」로 일꾼을 늘릴 수 있어요. 점수는 땅·밭·가축·일꾼·카드로 받고, 빚 카드는 점수를 깎아요. 막히면 칸이나 카드에 마우스를 올려 보세요.'},
+];
+const tutOk=(f,P,p)=>{ try{ return !!f(P,p); }catch(e){ return false; } };
+function tutUpdate(){
+  const el=$('tut'); if(!el) return; document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));
+  if(!tut.on||!g||$('game').hidden){ el.hidden=true; return; }
+  const k=$('ovbox').dataset.kind; if(!$('ov').hidden&&k!=='keep'&&k!=='cards'){ el.hidden=true; return; }
+  const P=g.pending, p=P&&P.type!=='end'&&g.players[P.pid];
+  if(!p||!p.human){ el.hidden=true; return; }
+  let s=tut.cur&&TUT.find(x=>x.id===tut.cur); if(s&&!tutOk(s.when,P,p)) s=null;
+  if(!s) s=TUT.find(x=>!tut.seen[x.id]&&tutOk(x.when,P,p));
+  if(!s){ tut.cur=null; el.hidden=true; return; }
+  const at=s.at(); if(!at){ el.hidden=true; return; }
+  tut.seen[s.id]=1; tut.cur=s.id;
+  (s.hl?s.hl():[at]).filter(Boolean).forEach(e=>e.classList.add('tut-hl'));
+  el.innerHTML=`<b class="t">${s.t}</b><p>${s.p()}</p><div class="tr"><button class="off" data-tutoff>안내 끄기</button>${s.ok?`<button class="main" data-tutok>${s.ok===true?'알겠어요':s.ok}</button>`:''}</div>`;
+  el.hidden=false; placeTut(at,s.side);
+}
+function placeTut(target,order){
+  const el=$('tut'), z=zoom(), st=$('stage').getBoundingClientRect(), r=target.getBoundingClientRect();
+  const W=$('stage').offsetWidth, H=$('stage').offsetHeight, w=el.offsetWidth, h=el.offsetHeight, m=14;
+  const t={l:(r.left-st.left)/z,t:(r.top-st.top)/z,r:(r.right-st.left)/z,b:(r.bottom-st.top)/z};
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  for(const side of order){ let x,y,ok;
+    if(side==='right'){ x=t.r+m; y=t.t; ok=x+w<=W-6; }
+    else if(side==='left'){ x=t.l-w-m; y=t.t+20; ok=x>=6; }
+    else if(side==='below'){ x=t.l+10; y=t.b+m; ok=y+h<=H-6; }
+    else if(side==='above'){ x=t.l+10; y=t.t-h-m; ok=y>=62; }
+    else if(side==='inboard'){ const c=$('boardCol').getBoundingClientRect(); x=(c.left-st.left)/z+8; y=t.t+30; ok=(c.right-c.left)/z>=w+10; if(ok){ el.style.left=x+'px'; el.style.top=cl(y,62,H-h-6)+'px'; el.dataset.side='left'; return; } }
+    else { x=W-w-16; y=H-h-16; ok=true; }
+    if(ok){ el.style.left=cl(x,6,W-w-6)+'px'; el.style.top=cl(y,62,H-h-6)+'px'; el.dataset.side=side; return; } }
+  el.style.left=(W-w-16)+'px'; el.style.top=(H-h-16)+'px'; el.dataset.side='none';
+}
+$('tut').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if('tutoff' in b.dataset){ tutSet(false); setTutFlag('done'); tutUpdate(); saveNow(); return; }
+  if('tutok' in b.dataset){ const s=TUT.find(x=>x.id===tut.cur); if(s&&s.fin){ tutSet(false); setTutFlag('done'); } tut.cur=null; tutUpdate(); saveNow(); } });
+topCardsUI();
 function openLog(){
   openOv('log',`<h3>기록 <span class="hint">판 번호 ${g.seed}</span></h3><div id="ovlog">${g.log.map(l=>l.text.startsWith('──')?`<div class="hd">${esc(l.text.replace(/─/g,'').trim())}</div>`:`<div style="border-left-color:${l.pid>=0?COLORS[l.pid]:'transparent'}">${esc(l.text)}</div>`).join('')}</div><div class="row"><button class="main" data-closeov>닫기</button></div>`);
   const el=$('ovlog'); el.scrollTop=el.scrollHeight; }
-$('helpBtn').onclick=()=>openOv('help',`<h3>이렇게 해요</h3><div style="width:640px;font-size:14.5px">${$('howto').querySelector('ol').outerHTML}</div><div class="row"><button class="main" data-closeov>닫기</button></div>`);
+$('helpBtn').onclick=()=>openOv('help',`<h3>이렇게 해요</h3><div style="width:640px;font-size:14.5px">${$('howto').querySelector('ol').outerHTML}</div><div class="row"><button class="main" data-closeov>닫기</button><button data-tutoggle>${tut.on?'안내 끄기':'안내 다시 켜기'}</button><span class="hint">안내는 첫 해에 할 일을 하나씩 짚어 줘요. 하던 판은 저절로 저장돼요.</span></div>`);
 addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(!$('pop').hidden){ hidePop(true); return; } const k=$('ovbox').dataset.kind; if(k==='end'||k==='log'||k==='help') closeOv(); } });
 
 // ---------- worker spaces
@@ -1677,7 +1901,7 @@ function lastWinterNote(){
   if(!g||g.phase!=='work'||g.season!==0||g.year<2) return '';
   return lastWinterLines().length?`<button class="wchip" data-pop="lastwinter">지난겨울 결과</button>`:''; }
 
-function render(){ if(!g) return; renderTop(); renderMap(); renderPrompt(); renderCrew(); renderBoard(); renderPlayers(); renderLog(); renderOv(); if(popEl&&!document.body.contains(popEl)) hidePop(true); }
+function render(){ if(!g) return; renderTop(); renderMap(); renderPrompt(); renderCrew(); renderBoard(); renderPlayers(); renderLog(); renderOv(); if(popEl&&!document.body.contains(popEl)) hidePop(true); tutUpdate(); }
 
 // ---------- simulation (실험실)
 function emptyStats(){ const all={games:0,totals:[],winners:[],debtGames:0,debt:0,land:0,fields:0,animals:0,workers:0,unplaced:0,idle:0,left:0,far:0,green:0,greenForest:0,early:[],card:{}}; CARDS.forEach(c=>all.card[c.id]={dealt:0,kept:0,played:0,scorePlayed:0,wins:0}); return all; }
@@ -1710,7 +1934,7 @@ function showSim(st,n){
   ${rows.map(r=>`<tr><td>${r.c.name}</td><td>${r.c.kind==='skill'?'재주':'도구'}</td><td>${r.sc==null?'-':f(r.sc)}</td><td><div class="bar" style="width:${r.sc==null?0:Math.max(3,(r.sc-min+0.5)/(max-min+0.5)*100)}%;background:${r.sc!=null&&r.sc>=mean?'var(--head)':'var(--wheat)'}"></div></td><td>${r.win==null?'-':Math.round(r.win*100)+'%'}</td><td>${Math.round(r.rate*100)}%</td></tr>`).join('')}
   </tbody></table></div>`;
 }
-window.__farm={get g(){return g;}};
+window.__farm={get g(){return g;}}; window.__send=a=>send(a);
 }
 </script>
 </body>
