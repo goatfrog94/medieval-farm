@@ -84,6 +84,8 @@ html.playing,html.playing body{overflow:hidden;height:100%}
 #wfood.warn .verdict{background:#fff1c2;color:#6a4b00}
 #wfood.bad{background:#c4492f}#wfood.bad .verdict{background:#fff;color:#a3321c}
 #wfood.snow .verdict{background:#e3f0fa;color:#1d4a6a}
+#wfood .cold{font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:#e3f0fa;color:#1d4a6a;white-space:nowrap}
+#wfood .store{white-space:nowrap}#wfood .store.over{color:#ffd9a0;font-weight:700}
 
 .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;overflow:hidden}
 .colh{font-size:19px;display:flex;align-items:baseline;gap:8px;margin:0 2px 8px}
@@ -285,7 +287,9 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
         <li>지도는 처음부터 깔려 있고 안개에 덮여 있어요. 누구 땅이든 그 바로 옆(위·아래·왼쪽·오른쪽) 칸은 안개가 걷혀 모두에게 보여요. 땅은 내 땅 바로 옆 칸만 가져올 수 있어요. 다른 사람이 가진 땅도 모두에게 보여요.</li>
         <li id="howLand"></li>
         <li>돌아가며 일꾼 1명씩 일터 칸에 보내요. 노랗게 빛나는 칸만 갈 수 있어요. 칸이나 카드에 마우스를 올리거나 ⓘ를 누르면 자세한 설명이 떠요.</li>
-        <li>가을이 끝나면 겨울: 밭의 곡식을 거두고, 일꾼 1명당 음식 2개를 내요. 모자라면 빚 카드(-3점). 화면 맨 위에 겨울까지 남은 철과 낼 음식이 늘 보여요.</li>
+        <li id="howWinter"></li>
+        <li id="howStore"></li>
+        <li id="howBig"></li>
         <li>마지막 해 겨울이 끝나면 점수를 세요.</li>
       </ol>
     </div>
@@ -367,7 +371,15 @@ const SPACES = [
   {id:'gather', name:'숲길 줍기', desc:'나무 1 + 돌 1 (4명일 때)', min:4},
   {id:'trade',  name:'장터',      desc:'곡식·가축 2개까지 팔기, 하나에 음식 2 (4명일 때)', min:4, lvl:2},
   {id:'herb',   name:'산나물 캐기', desc:'쌓인 음식 모두 (철마다 1개씩 쌓임, 3명 이상일 때)', min:3, lvl:2},
+  {id:'major',  name:'큰 공사',   desc:'돌집·방앗간 짓기나 성당에 보태기 (3년째부터)', big:1},
 ];
+// big buildings, built at 큰 공사 (each once per player; 성당 any number of times)
+const BIGS = [
+  {id:'stonehouse', name:'돌집',     cost:{stone:5}, pts:4, text:'집을 돌로 고쳐 지어요'},
+  {id:'mill',       name:'방앗간',   cost:{wood:4},  pts:1, text:'게임 끝에 곳간의 곡식 3개마다 1점 더 (4점까지)'},
+  {id:'church',     name:'성당 보태기', any:5,        pts:2, text:'곡식·나무·돌 아무거나 5개를 보태요 (여러 번 가능)'},
+];
+const BIG = Object.fromEntries(BIGS.map(b=>[b.id,b]));
 const SPACE = Object.fromEntries(SPACES.map(s=>[s.id,s]));
 
 const CARDS = [
@@ -455,7 +467,8 @@ function cardFx(c,o){ return (o&&o.fog&&c.fogFx)||c.fx; }
 
 const DEFAULTS = {startFood:3, startWood:2, foodPerWorker:2, debtPoints:3, sowAmount:3, harvestPerField:9, animalsPerRoom:1, houseFlat:0,
   grass:30, forest:14, rock:10, stream:10, extraSpaces:2, tradeMax:2, tradeRate:2, tilesPerPlayer:21, years:5, idleFood:1,
-  fog:1, fogCells:29, surveyOnce:1, surveyCost:1, hunterPerSeason:0, buy2Cost:2, axeForest:0, peddlerFood:1, peddlerGrain:0, peddlerWood:2, fogShared:1, seasonLand:2, expandCells:2, startGrain:2};
+  fog:1, fogCells:29, surveyOnce:1, surveyCost:1, hunterPerSeason:0, buy2Cost:2, axeForest:0, peddlerFood:1, peddlerGrain:0, peddlerWood:2, fogShared:1, seasonLand:2, expandCells:2, startGrain:2,
+  storeBase:8, storeAdd:5, storeCost:2, bigBuild:1, bigYear:3, houseStone:4, housePts:4, millWood:3, coldYear:3, coldFood:1, botFoodLand:1, botExpand:3.2};
 function cardText(c,o){ return (o&&o.fog&&c.fogText)||c.text; }
 function spaceDesc(sp,o){ return (o&&o.fog&&sp.fogDesc)||sp.desc; }
 const ROUGH = {grass:'green', forest:'green', rock:'grey', stream:'wet'};
@@ -482,7 +495,7 @@ class Game {
     this.players = opts.players.map((pl,i)=>({id:i, name:pl.name||PNAMES[i], color:COLORS[i], human:!!pl.human,
       workers:2, pendingWorkers:0, bornThisYear:0, food:this.o.startFood, wood:this.o.startWood, stone:0, grain:this.o.startGrain|0,
       animals:{sheep:0,pig:0,cow:0}, rooms:2, hand:[], dealt:[], played:[], skillsPlayed:0, debt:0,
-      killsThisWinter:0, ovenUsed:false, babiesFree:0}));
+      killsThisWinter:0, ovenUsed:false, babiesFree:0, barns:0, bigs:[], church:0}));
     this.map = new Map();
     this.log = [];
     this.queue = []; this.pending = null; this.over = false;
@@ -496,7 +509,7 @@ class Game {
     const housePos=[[0,-1],[1,0],[0,1],[-1,0]];
     this.players.forEach((p,i)=>{ const [x,y]=housePos[i]; this.put(x,y,{t:'house'},i); p.hx=x; p.hy=y; });
     this.terrain = new Map();
-    if(this.o.fog){ this.makeFogMap(); this.deck=[]; this.spaces = SPACES.filter(s=>!s.min || (this.o.extraSpaces>=(s.lvl||1) && this.n>=s.min)); this.tileId=1000; return; }
+    if(this.o.fog){ this.makeFogMap(); this.deck=[]; this.spaces = this.spaceList(); this.tileId=1000; return; }
     // tiles: count per kind in proportion to the grass/forest/rock/stream numbers
     const kinds=['grass','forest','rock','stream'], base={}; kinds.forEach(k=>base[k]=Math.max(0,this.o[k]|0));
     const full=kinds.reduce((a,k)=>a+base[k],0)||1;
@@ -505,12 +518,16 @@ class Game {
     const deck=[];
     kinds.forEach(k=>{ for(let i=0;i<cnt[k];i++) deck.push(k==='stream'?{t:'stream', s: i%5<3?[1,0,1,0]:[1,1,0,0]}:{t:k}); });
     this.shuffle(deck);
-    this.spaces = SPACES.filter(s=>!s.min || (this.o.extraSpaces>=(s.lvl||1) && this.n>=s.min));
+    this.spaces = this.spaceList();
     deck.forEach(t=>{ if(t.s){ const r=Math.floor(this.rng()*4); for(let k=0;k<r;k++) t.s=rotS(t.s);} });
     this.deck = deck;
     this.tileId = 1;
   }
 
+  spaceList(){ return SPACES.filter(s=>(s.big?this.o.bigBuild:1) && (!s.min || (this.o.extraSpaces>=(s.lvl||1) && this.n>=s.min))); }
+  // storage: grain, wood and stone kept over winter (0 = no limit)
+  storeCap(p){ return this.o.storeBase>0?this.o.storeBase+(p.barns|0)*(this.o.storeAdd|0):Infinity; }
+  stored(p){ return p.grain+p.wood+p.stone; }
   // land numbers are set for a 4-year game and grow or shrink with the year count
   scaled(v){ return Math.round(v*Math.max(1,this.o.years|0)/4); }
   // ---- fog map
@@ -721,7 +738,7 @@ class Game {
     if(t.t==='forest'&&this.has(p,'도끼')&&this.o.axeForest){p.wood++;gains.push('나무 1(도끼)');}
     if(t.t==='rock'&&this.has(p,'곡괭이')){p.stone++;gains.push('돌 1(곡괭이)');}
     if(t.t==='forest'&&this.has(p,'사냥꾼')){ const sk=this.year*10+this.season; if(p.huntKey!==sk){p.huntKey=sk;p.huntN=0;} if(!(this.o.hunterPerSeason>0&&p.huntN>=this.o.hunterPerSeason)){ p.huntN++; const h=this.o.fog?(this.o.hunterFood??1):2; if(h){ p.food+=h;gains.push(`음식 ${h}(사냥꾼)`);} } }
-    if(t.t==='stream'&&this.has(p,'낚싯대')){p.food+=2;gains.push('음식 2(낚싯대)');}
+    if(t.t==='stream'&&this.has(p,'낚싯대')){ const f=this.o.rodFood??2; p.food+=f; gains.push(`음식 ${f}(낚싯대)`);}
     if(this.has(p,'국경지기') && DIRS.some(([dx,dy])=>{const nb=this.get(x+dx,y+dy); return nb&&nb.owner>=0&&nb.owner!==pid;})){p.food++;gains.push('음식 1(국경지기)');}
     this.L(`${p.name}: ${TILE_NAME[t.t]} ${verb||'붙임'} (${why})${gains.length?' → '+gains.join(', '):''}`,pid);
   }
@@ -738,15 +755,34 @@ class Game {
       case 'expand': return this.o.fog?this.canClaim(pid):this.deck.length>0;
       case 'plow': return this.plowable(pid).length>0;
       case 'sow': return this.fields(pid).some(f=>f.grain===0) && (p.grain>0||this.has(p,'씨앗 장수'));
-      case 'build': return this.canPasture(pid)||this.canRoom(pid);
+      case 'build': return this.canPasture(pid)||this.canRoom(pid)||this.canStore(pid);
       case 'cards': return p.hand.some(id=>this.affordable(p,id));
       case 'trade': return p.grain>0||ANI.some(a=>p.animals[a]>0);
       case 'family': return this.year>=2 && this.emptyRooms(p)>0;
+      case 'major': return this.year>=(this.o.bigYear|0) && this.bigOptions(pid).length>0;
       default: return true;
     }
   }
   canPasture(pid){ const p=this.players[pid]; return p.wood>=(this.has(p,'울타리꾼')?1:2) && this.pastureable(pid).length>0; }
   canRoom(pid){ const p=this.players[pid]; return p.wood>=4&&p.stone>=1; }
+  canStore(pid){ const p=this.players[pid]; return this.o.storeBase>0 && p.wood>=(this.o.storeCost|0); }
+  bigCost(b){ return b.id==='stonehouse'?{stone:this.o.houseStone|0}:b.id==='mill'?{wood:this.o.millWood|0}:b.cost||{}; }
+  bigPts(id){ return id==='stonehouse'?(this.o.housePts|0):BIG[id].pts; }
+  bigOptions(pid){ const p=this.players[pid];
+    return BIGS.filter(b=>{ if(b.any) return this.stored(p)>=b.any; if(p.bigs.includes(b.id)) return false; const c=this.bigCost(b); return p.wood>=(c.wood||0)&&p.stone>=(c.stone||0); }).map(b=>b.id); }
+  // what 성당 보태기 takes: from the biggest pile first
+  churchPay(p){ const left={grain:p.grain,wood:p.wood,stone:p.stone}, pay={grain:0,wood:0,stone:0};
+    for(let k=0;k<BIG.church.any;k++){ const r=['grain','wood','stone'].sort((a,b)=>left[b]-left[a])[0]; if(left[r]<=0) break; left[r]--; pay[r]++; } return pay; }
+  bigStep(pid){
+    const p=this.players[pid]; const opts=this.bigOptions(pid);
+    this.ask(pid,'major',{options:opts,canBack:true,pay:this.churchPay(p)},ans=>{
+      if(!ans||ans.back||!opts.includes(ans.id)){ this.backOut(pid); return; }
+      const b=BIG[ans.id]; let costTxt;
+      if(b.any){ const pay=this.churchPay(p); ['grain','wood','stone'].forEach(r=>p[r]-=pay[r]); p.church++; costTxt=[pay.grain&&`곡식 ${pay.grain}`,pay.wood&&`나무 ${pay.wood}`,pay.stone&&`돌 ${pay.stone}`].filter(Boolean).join('·'); }
+      else { const c=this.bigCost(b); p.wood-=c.wood||0; p.stone-=c.stone||0; p.bigs.push(b.id); costTxt=[c.wood&&`나무 ${c.wood}`,c.stone&&`돌 ${c.stone}`].filter(Boolean).join('·'); }
+      this.L(`${p.name} → 큰 공사: ${b.name} (${costTxt}) ${this.bigPts(b.id)}점`,pid);
+    });
+  }
   affordable(p,id){ const c=CARD[id]; if(c.kind==='skill') return p.skillsPlayed===0||p.food>=1; return p.wood>=(c.cost.wood||0)&&p.stone>=(c.cost.stone||0); }
   tradeStep(pid,sold){
     const p=this.players[pid], max=this.o.tradeMax|0, rate=this.o.tradeRate|0;
@@ -815,6 +851,7 @@ class Game {
         L(ANI.filter(t=>got[t]).map(t=>`${ANI_NAME[t]} ${got[t]}`).join(', '));
         this.addAnimals(pid,got); break; }
       case 'build': this.buildStep(pid,0,false); break;
+      case 'major': this.bigStep(pid); break;
       case 'cards': this.cardStep(pid,2,false,true); break;
       case 'first': this.cardTaker=pid; p.food+=1; L('다음 철 첫 차례, 음식 1'); break;
       case 'family': { p.pendingWorkers++; p.bornThisYear++; let s='일꾼 1명 늘어남 (다음 철부터 일함)'; if(this.has(p,'산파')){p.food+=2; p.babiesFree++; s+=', 음식 2(산파)';} L(s); break; }
@@ -835,10 +872,12 @@ class Game {
     const fence=this.has(p,'울타리꾼'); const cost=fence?1:2;
     const canP=this.canPasture(pid) && (pastBuilt===0 || (fence&&pastBuilt<2));
     const canR=this.canRoom(pid) && pastBuilt===0;
+    const canS=this.canStore(pid) && pastBuilt===0 && !didAny;
     const after=()=>{ if(this.has(p,'목수') && p.hand.some(id=>CARD[id].kind==='tool'&&this.affordable(p,id))) this.front(()=>this.cardStep(pid,1,true)); };
-    if(!canP&&!canR){ if(didAny) after(); return; }
-    this.ask(pid,'build',{canP,canR,cost,optional:didAny,canBack:!didAny},ans=>{
+    if(!canP&&!canR&&!canS){ if(didAny) after(); return; }
+    this.ask(pid,'build',{canP,canR,canS,cost,storeCost:this.o.storeCost|0,storeAdd:this.o.storeAdd|0,optional:didAny,canBack:!didAny},ans=>{
       if(!didAny&&(ans.back||ans.act==='skip')){ this.backOut(pid); return; }
+      if(ans.act==='store'&&canS){ p.wood-=this.o.storeCost|0; p.barns=(p.barns|0)+1; this.L(`${p.name} → 짓기: 곳간 1채 (나무 ${this.o.storeCost|0}) → 곳간 ${this.storeCap(p)}칸`,pid); after(); return; }
       if(ans.act==='room'){ p.wood-=4; p.stone-=1; p.rooms++; this.L(`${p.name} → 짓기: 방 1칸 늘림 (방 ${p.rooms}칸)`,pid); after(); }
       else if(ans.act==='pasture'){ const homeBefore=(()=>{const a=this.arrange(pid); return a.house.length+a.barn.length;})(); const t=this.get(ans.x,ans.y); t.use='pasture'; p.wood-=cost;
         const ar=this.arrange(pid), moved=homeBefore-(ar.house.length+ar.barn.length);
@@ -887,6 +926,7 @@ class Game {
       p.killsThisWinter=0; p.ovenUsed=false;
     });
     this.order().forEach(pid=>this.push(()=>this.feedStep(pid)));
+    this.push(()=>this.spoil());
     this.push(()=>this.breed());
   }
   // what the coming winter asks of a player, for the screen (works in any phase)
@@ -900,7 +940,11 @@ class Game {
     const seasonsLeft=this.phase==='winter'||this.phase==='end'?0:3-this.season;
     return {need, food:p.food, grain:p.grain, harvest, fromGrain, seasonsLeft, short:Math.max(0,need-p.food), shortAll:Math.max(0,need-p.food-fromGrain)};
   }
-  fpw(){ return this.o.foodPerWorker; }
+  // storehouse outlook for this coming winter: how much would be thrown away
+  storeOutlook(pid){ const p=this.players[pid], w=this.winterOutlook(pid), cap=this.storeCap(p);
+    const eat=Math.min(p.grain+w.harvest, Math.ceil(Math.max(0,w.need-p.food)/this.grainValue(p)));
+    const at=p.grain+w.harvest-eat+p.wood+p.stone; return {cap, now:this.stored(p), at, over:Math.max(0,at-cap)}; }
+  fpw(y){ y=y||this.year; return this.o.foodPerWorker+(this.o.coldYear>0&&y>=this.o.coldYear?(this.o.coldFood|0):0); }
   foodNeed(p){ const fpw=this.fpw(); const babies=p.bornThisYear; const free=Math.min(p.babiesFree,babies); return (p.workers-babies)*fpw + (babies-free)*1; }
   feedStep(pid){
     const p=this.players[pid];
@@ -908,8 +952,8 @@ class Game {
       if(ans.act==='done'){ this.payFood(pid); return; }
       if(ans.act==='autodone'){ this.autoFeed(pid); this.payFood(pid); return; }
       if(ans.act==='auto') this.autoFeed(pid);
-      else if(ans.act==='grain'&&p.grain>0){ p.grain--; p.food+=this.grainValue(p); }
-      else if(ans.act==='oven'&&this.has(p,'빵 가마')&&!p.ovenUsed&&p.grain>0){ p.grain--; p.food+=4; p.ovenUsed=true; this.L(`${p.name}: 빵 가마로 곡식 1 → 음식 4`,pid); }
+      else if(ans.act==='grain'&&p.grain>0&&(!(this.o.storeBase>0)||p.food<this.foodNeed(p))){ p.grain--; p.food+=this.grainValue(p); }
+      else if(ans.act==='oven'&&this.has(p,'빵 가마')&&!p.ovenUsed&&p.grain>0&&(!(this.o.storeBase>0)||p.food<this.foodNeed(p))){ p.grain--; p.food+=4; p.ovenUsed=true; this.L(`${p.name}: 빵 가마로 곡식 1 → 음식 4`,pid); }
       else if(ans.act==='kill'&&p.animals[ans.a]>0) this.kill(pid,ans.a);
       this.front(()=>this.feedStep(pid));
     });
@@ -932,6 +976,15 @@ class Game {
     const paid=Math.min(need,p.food); p.food-=paid; const short=need-paid; p.debt+=short;
     this.L(`${p.name}: 식구 ${p.workers}명 먹이기 음식 ${need}개${short?` → 모자라서 빚 카드 ${short}장`:' 모두 냄'}`,p.id);
   }
+  // what the storehouse can't hold is lost, biggest pile first
+  spoilPlan(p){ const cap=this.storeCap(p); const left={grain:p.grain,wood:p.wood,stone:p.stone}, lost={grain:0,wood:0,stone:0};
+    let over=this.stored(p)-cap; while(over>0){ const r=['grain','wood','stone'].sort((a,b)=>left[b]-left[a])[0]; left[r]--; lost[r]++; over--; } return lost; }
+  spoil(){
+    if(!(this.o.storeBase>0)) return;
+    this.players.forEach(p=>{ const lost=this.spoilPlan(p); const n=lost.grain+lost.wood+lost.stone; if(!n) return;
+      ['grain','wood','stone'].forEach(r=>p[r]-=lost[r]); p.spoiled=(p.spoiled|0)+n;
+      this.L(`${p.name}: 곳간 ${this.storeCap(p)}칸이 넘쳐 ${[lost.grain&&`곡식 ${lost.grain}개`,lost.wood&&`나무 ${lost.wood}개`,lost.stone&&`돌 ${lost.stone}개`].filter(Boolean).join('·')}를 버림`,p.id); });
+  }
   breed(){
     this.players.forEach(p=>{
       const born=[];
@@ -951,8 +1004,10 @@ class Game {
     const workers=(p.workers)*2;
     let cards=0; p.played.forEach(id=>{ const c=CARD[id]; if(c.pts) cards+=c.pts; if(c.name==='허수아비') cards+= fields>=7?4:fields>=5?2:0; });
     const debt=-p.debt*this.o.debtPoints;
-    const total=land+fields+ani.sheep+ani.pig+ani.cow+workers+cards+debt;
-    return {land,fields,sheep:ani.sheep,pig:ani.pig,cow:ani.cow,workers,cards,debt,total,tie:p.food+p.grain};
+    let big=0; (p.bigs||[]).forEach(id=>big+=this.bigPts(id)); big+=(p.church|0)*BIG.church.pts;
+    if((p.bigs||[]).includes('mill')) big+=Math.min(4,Math.floor(p.grain/3));
+    const total=land+fields+ani.sheep+ani.pig+ani.cow+workers+cards+big+debt;
+    return {land,fields,sheep:ani.sheep,pig:ani.pig,cow:ani.cow,workers,cards,big,debt,total,tie:p.food+p.grain};
   }
   finish(){
     this.phase='end'; this.over=true;
@@ -992,6 +1047,7 @@ function botAnswer(g){
         const wantRoom=g.emptyRooms(p)<=0&&g.year<g.o.years; const spareWood=p.wood>=1&&(!wantRoom||p.wood>=5||p.wood<3);
         if(p.careless) return p.food>=1?{x:best.x,y:best.y,pay:'food'}:{x:best.x,y:best.y,pay:'wood'};
         const c=P.cost||1;
+        if(g.o.botFoodLand&&p.food>=c&&have-c>=need+2) return {x:best.x,y:best.y,pay:'food'};
         if(spareWood&&p.wood>=c&&(c===1||p.wood>=c+2)) return {x:best.x,y:best.y,pay:'wood'};
         if(p.food>=c&&have-c>=need+(3-g.season>1?0:1)) return {x:best.x,y:best.y,pay:'food'};
         if(p.wood>=c&&bv>2.5+(c-1)) return {x:best.x,y:best.y,pay:'wood'};
@@ -1015,6 +1071,7 @@ function botAnswer(g){
     case 'build': {
       const late=g.year===g.o.years&&g.season===2;
       if(P.canR && g.emptyRooms(p)<=0 && !late) return {act:'room'};
+      if(P.canS && g.storeOutlook(p.id).over>=2) return {act:'store'};
       if(P.canP){ const tiles=g.pastureable(p.id); const tot=ANI.reduce((s,a)=>s+p.animals[a],0)+ANI.reduce((s,a)=>s+g.market[a],0);
         const capNow=g.capacity(p.id).P*g.capacity(p.id).c+g.capacity(p.id).flex;
         if(!P.optional || tot>capNow-2){ const t=tiles.sort((a,b)=>(a.t==='stream'?1:0)-(b.t==='stream'?1:0))[0]; return {act:'pasture',x:t.x,y:t.y}; } }
@@ -1027,8 +1084,21 @@ function botAnswer(g){
       const v=id=>(CARD[id].pts||0)+(CARD[id].kind==='tool'?0.5:0)+R(); return {id:opts.sort((a,b)=>v(b)-v(a))[0]};
     }
     case 'feed': return {act:'autodone'};
+    case 'major': { let best=null,bv=-1e9; P.options.forEach(id=>{ const v=botBigValue(g,p,id)+R()*0.3; if(v>bv){bv=v;best=id;} }); return best?{id:best}:{back:true}; }
   }
 }
+function botBigValue(g,p,id){
+  const so=g.storeOutlook(p.id);
+  if(id==='stonehouse') return g.bigPts('stonehouse')+0.5;
+  if(id==='mill'){ const cap=Math.min(so.cap,99); const exp=Math.min(4,Math.floor(Math.min(cap,p.grain+g.fields(p.id).length*2)/3)); return 1+exp*0.8; }
+  if(id==='church') return (so.over>0?1.6+Math.min(so.over,5)*0.5:1.0)+(g.year===g.o.years&&g.season===2?0.8:0);
+  return 0;
+}
+// wood/stone still wanted for big buildings
+function botBigNeed(g,p,r){ if(!g.o.bigBuild||g.year<(g.o.bigYear|0)) return 0;
+  if(r==='stone'&&!p.bigs.includes('stonehouse')) return Math.max(0,(g.o.houseStone|0)-p.stone);
+  if(r==='wood'&&!p.bigs.includes('mill')) return Math.max(0,(g.o.millWood|0)-p.wood);
+  return 0; }
 function botTileValue(g,p,t){
   const fields=g.fields(p.id).length, past=g.pastures(p.id).length, free=g.pastureable(p.id).length;
   let v={grass:2.5,forest:(g.o.botForest??1.6),rock:1.2,stream:2.2}[t.t];
@@ -1067,22 +1137,24 @@ function botSpaceValue(g,p,id){
 }
 function botSpaceValue0(g,p,id,rw,seasonsLeft,lastYear,need,have,short,urgency,has){
   switch(id){
-    case 'expand': return (g.o.botExpand??2.0)+(has('개간꾼')&&(g.o.seasonLand|0)!==2?(g.o.botClear??1.2):0)+(has('측량꾼')?(g.o.botSurvey??0.3):0)+(has('낚싯대')||(has('사냥꾼')&&!g.o.fog)?0.6:has('사냥꾼')?0.3:0);
+    case 'expand': return (g.o.botExpand??2.0)+(has('개간꾼')&&(g.o.seasonLand|0)!==2?(g.o.botClear??1.2):0)+(has('측량꾼')?(g.o.botSurvey??0.3):0)+(has('낚싯대')?(g.o.botRod??0):(has('사냥꾼')&&!g.o.fog)?0.6:has('사냥꾼')?0.3:0);
     case 'plow': { const f=g.fields(p.id).length; return (f<6?3.0:1.2)+(has('밭갈이꾼')?1.2:0)+(has('허수아비')&&f<7?0.8:0)-(lastYear&&g.season===2?1:0); }
-    case 'sow': { const empty=g.fields(p.id).filter(f=>f.grain===0).length; const n=Math.min(empty,p.grain+(has('씨앗 장수')?1:0)); return n*Math.min(g.o.sowAmount,rw*g.o.harvestPerField)*0.9; }
+    case 'sow': { const empty=g.fields(p.id).filter(f=>f.grain===0).length; const n=Math.min(empty,p.grain+(has('씨앗 장수')?1:0)); const ov=g.o.storeBase>0?g.storeOutlook(p.id).over:0; return n*Math.min(g.o.sowAmount,rw*g.o.harvestPerField)*0.9*(ov>=3&&short===0?0.4:1); }
     case 'grain': return 1.3+(has('행상인')?((g.o.peddlerFood|0)+(g.o.peddlerGrain|0)+(g.o.peddlerWood|0))*(g.o.peddlerBot??0.5):0)+urgency*0.6;
-    case 'wood': { const n=2+g.countT(p.id,'forest')+(has('도끼')?1:0); const wantRoom=g.emptyRooms(p)<=0&&!lastYear; return Math.min(n,Math.max(1,(wantRoom?4:2)-p.wood+1))*(wantRoom?1.0:0.5)+n*0.15; }
-    case 'stone': { const n=1+g.countT(p.id,'rock')+(has('곡괭이')?1:0); const wantRoom=g.emptyRooms(p)<=0&&!lastYear; return (p.stone<1&&wantRoom?2.5:0)+n*(p.stone<2?0.6:0.25); }
+    case 'wood': { const n=2+g.countT(p.id,'forest')+(has('도끼')?1:0); const wantRoom=g.emptyRooms(p)<=0&&!lastYear; const bn=botBigNeed(g,p,'wood'); const so=g.storeOutlook(p.id); const sp=so.over>0?0.5:1; const wantBarn=g.o.storeBase>0&&so.over>=3&&p.wood<(g.o.storeCost|0)&&!lastYear?1.0:0; return (Math.min(n,Math.max(1,(wantRoom?4:2)-p.wood+1))*(wantRoom?1.0:0.5)+n*0.15)*sp+Math.min(n,bn)*(g.o.botWood??0.5)+wantBarn; }
+    case 'stone': { const n=1+g.countT(p.id,'rock')+(has('곡괭이')?1:0); const wantRoom=g.emptyRooms(p)<=0&&!lastYear; const bn=botBigNeed(g,p,'stone'); const sp=g.storeOutlook(p.id).over>0?0.5:1; return ((p.stone<1&&wantRoom?2.5:0)+n*(p.stone<2?0.6:0.25))*sp+Math.min(n,bn)*(g.o.botStone??0.9); }
     case 'fish': { const st=g.countT(p.id,'stream'); const n=1+st+(has('어부')?1+(st>=3?1:0):0); return n*(0.5+Math.min(1.5,urgency*0.5)); }
     case 'market': { const m=g.market; let tot=m.sheep+m.pig+m.cow+(has('목동')?1:0)+(m.pig&&has('돼지치기')?1:0); let v=0; const c2={...p.animals}; c2.sheep+=m.sheep+(has('목동')?1:0); c2.pig+=m.pig; c2.cow+=m.cow; const fits=g.fits(p.id,c2);
       ANI.forEach(a=>{ if(m[a]&&!p.animals[a]) v+=1.2; }); v+= fits? tot*0.9 : tot*0.45; return v+urgency*0.3; }
-    case 'build': { let v=0; if(g.canRoom(p.id)&&g.emptyRooms(p)<=0&&!(lastYear&&g.season>=1)) v=5.5; if(g.canPasture(p.id)){ const tot=ANI.reduce((s,a)=>s+p.animals[a]+g.market[a],0); const cap=g.capacity(p.id); v=Math.max(v, 1.5+(tot>cap.P*cap.c+cap.flex-1?1.5:0)); } return v; }
+    case 'build': { let v=0; if(g.canRoom(p.id)&&g.emptyRooms(p)<=0&&!(lastYear&&g.season>=1)) v=5.5;
+      if(g.canStore(p.id)){ const ov=g.storeOutlook(p.id).over; if(ov>=2&&!(lastYear&&g.season===2)) v=Math.max(v,2.5+Math.min(ov,6)*0.5); } if(g.canPasture(p.id)){ const tot=ANI.reduce((s,a)=>s+p.animals[a]+g.market[a],0); const cap=g.capacity(p.id); v=Math.max(v, 1.5+(tot>cap.P*cap.c+cap.flex-1?1.5:0)); } return v; }
     case 'cards': { const n=p.hand.filter(x=>g.affordable(p,x)).length; return 1.5+Math.min(n,2)*0.8-(lastYear?1.5:0); }
     case 'family': return 6-(lastYear?g.season*1.5:0)-urgency*0.5;
     case 'labor': return 2*(0.5+Math.min(1.5,urgency*0.5));
     case 'gather': { const wantRoom=g.emptyRooms(p)<=0&&!lastYear; return wantRoom?1.8:0.9; }
     case 'trade': { const keepG=g.fields(p.id).filter(f=>f.grain===0).length; const sg=Math.max(0,p.grain-keepG), sa=ANI.reduce((t,a)=>t+Math.max(0,p.animals[a]-2),0); const n=Math.min(g.o.tradeMax,sg+sa); const gain=n*(g.o.tradeRate-(g.has(p,'화덕')?2:1)); return gain<=0?0.2:gain*(0.6+Math.min(1.5,urgency*0.6)); }
     case 'herb': { const n=g.herbPile|0; return n*(0.5+Math.min(1.5,urgency*0.5)); }
+    case 'major': { let v=0; g.bigOptions(p.id).forEach(id=>v=Math.max(v,botBigValue(g,p,id))); return v; }
     case 'first': return 1.0+(0.5+Math.min(1.5,urgency*0.5))+(g.first===p.id?-0.6:0)+(lastYear&&g.season===2?-1:0);
   }
   return 0;
@@ -1114,9 +1186,13 @@ function simulate(n, players, settings){
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const NUMS=[['years','몇 해 하는지'],['startFood','시작 음식'],['startGrain','시작 곡식 (지난해에 거둔 곡식)'],['startWood','시작 나무'],['seasonLand','철마다 땅 (1 = 1칸 공짜, 2 = 나무 1이나 음식 1로 1칸 살 수 있음, 0 = 없음)'],['expandCells','땅 넓히기 칸에서 받는 땅 칸 수'],['foodPerWorker','일꾼 1명당 겨울 음식'],['debtPoints','빚 카드 1장 감점'],['sowAmount','씨 뿌리면 쌓이는 곡식'],['harvestPerField','겨울에 밭마다 거두는 곡식 (9 = 모두)'],['animalsPerRoom','집 방 1칸에 둘 수 있는 가축'],['fogCells','1명당 지도 칸 수 (4년 기준, 해 수에 맞춰 늘고 줄어요 · 이 칸 수가 다 들어가는 가장 작은 정사각형으로 만들어요)'],['grass','지도 풀밭 비율'],['forest','지도 숲 비율'],['rock','지도 돌밭 비율'],['stream','지도 개울 비율'],['idleFood','갈 칸 없는 일꾼의 집안일 음식 (나무 1개와 골라요 · 0 = 그냥 쉼)'],['tradeMax','장터에서 한 번에 팔 수 있는 곡식·가축 수'],['tradeRate','장터에서 하나 팔면 받는 음식'],['extraSpaces','3~4명 판 일터 더하기 (2 = 지금: 3명 +2칸, 4명 +4칸 · 1 = 예전: 3명 +1칸, 4명 +2칸 · 0 = 끔)'],['fogShared','걷힌 안개를 모두 같이 봄 (0 = 내 땅 옆만, 1 = 누구 땅 옆이든)']];
+const NUMS=[['years','몇 해 하는지'],['startFood','시작 음식'],['startGrain','시작 곡식 (지난해에 거둔 곡식)'],['startWood','시작 나무'],['seasonLand','철마다 땅 (1 = 1칸 공짜, 2 = 나무 1이나 음식 1로 1칸 살 수 있음, 0 = 없음)'],['expandCells','땅 넓히기 칸에서 받는 땅 칸 수'],['foodPerWorker','일꾼 1명당 겨울 음식'],['debtPoints','빚 카드 1장 감점'],['sowAmount','씨 뿌리면 쌓이는 곡식'],['harvestPerField','겨울에 밭마다 거두는 곡식 (9 = 모두)'],['animalsPerRoom','집 방 1칸에 둘 수 있는 가축'],['fogCells','1명당 지도 칸 수 (4년 기준, 해 수에 맞춰 늘고 줄어요 · 이 칸 수가 다 들어가는 가장 작은 정사각형으로 만들어요)'],['grass','지도 풀밭 비율'],['forest','지도 숲 비율'],['rock','지도 돌밭 비율'],['stream','지도 개울 비율'],['idleFood','갈 칸 없는 일꾼의 집안일 음식 (나무 1개와 골라요 · 0 = 그냥 쉼)'],['tradeMax','장터에서 한 번에 팔 수 있는 곡식·가축 수'],['tradeRate','장터에서 하나 팔면 받는 음식'],['extraSpaces','3~4명 판 일터 더하기 (2 = 지금: 3명 +2칸, 4명 +4칸 · 1 = 예전: 3명 +1칸, 4명 +2칸 · 0 = 끔)'],['fogShared','걷힌 안개를 모두 같이 봄 (0 = 내 땅 옆만, 1 = 누구 땅 옆이든)'],['storeBase','곳간 기본 칸 수: 겨울을 넘기는 곡식·나무·돌 합계 (0 = 한도 없음)'],['storeAdd','곳간 1채 지을 때 늘어나는 칸'],['storeCost','곳간 1채 값 (나무)'],['bigBuild','큰 공사 칸 (1 = 있음, 0 = 없음)'],['bigYear','큰 공사가 열리는 해'],['houseStone','돌집 값 (돌)'],['housePts','돌집 점수'],['millWood','방앗간 값 (나무)'],['coldYear','겨울이 추워지는 해 (0 = 안 추워짐)'],['coldFood','추워지면 일꾼 1명당 더 내는 음식']];
 const PRESETS=[
-  {id:'now',name:'기본 규칙',note:'철마다 한 번 나무 1이나 음식 1로 땅 1칸을 살 수 있고, 지난해 곡식 2개를 들고 시작하고, 땅 넓히기 칸에서 2칸을 받아요. 5년 판, 지도는 정사각형 (2명 9×9, 3명 11×11, 4명 13×13). 일터는 2명 12칸, 3명 14칸, 4명 16칸. 누구 땅 옆이든 걷힌 안개는 모두 같이 봐요.',s:{}},
+  {id:'now',name:'기본 규칙',note:'철마다 한 번 나무 1이나 음식 1로 땅 1칸을 살 수 있고, 지난해 곡식 2개를 들고 시작하고, 땅 넓히기 칸에서 2칸을 받아요. 5년 판, 지도는 정사각형 (2명 9×9, 3명 11×11, 4명 13×13). 일터는 2명 13칸, 3명 15칸, 4명 17칸. 누구 땅 옆이든 걷힌 안개는 모두 같이 봐요. 곳간은 8칸(곳간 1채에 나무 2, 5칸 더), 3년째부터 큰 공사 칸이 열리고 겨울에 일꾼 1명당 음식 3개를 내요.',s:{}},
+  {id:'noNew',name:'곳간·큰 공사·추운 겨울 없이',note:'오늘 바꾸기 전 규칙이에요. 곳간 한도가 없고, 큰 공사 칸이 없고, 겨울 음식은 끝까지 1명당 2개예요.',s:{storeBase:0,bigBuild:0,coldYear:0}},
+  {id:'onlyStore',name:'곳간만',note:'곳간 한도만 있고, 큰 공사 칸과 추운 겨울은 없어요.',s:{bigBuild:0,coldYear:0}},
+  {id:'onlyBig',name:'큰 공사만',note:'큰 공사 칸만 있고, 곳간 한도와 추운 겨울은 없어요.',s:{storeBase:0,coldYear:0}},
+  {id:'onlyCold',name:'추운 겨울만',note:'3년째부터 겨울 음식만 1명당 3개로 늘고, 곳간 한도와 큰 공사 칸은 없어요.',s:{storeBase:0,bigBuild:0}},
   {id:'fogMine',name:'안개 따로 보기',note:'다른 건 기본 규칙 그대로, 안개만 예전처럼 내 땅 바로 옆 칸만 걷혀 보여요. 다른 사람 땅 옆은 안개로 덮여 있어요.',s:{fogShared:0}},
   {id:'sp1',name:'일터 예전 수',note:'다른 건 기본 규칙 그대로, 일터만 3명 12칸, 4명 13칸이에요.',s:{extraSpaces:1}},
   {id:'map29',name:'지도 예전 크기',note:'다른 건 기본 규칙 그대로, 지도만 1명당 29칸이에요.',s:{fogCells:23}},
@@ -1125,7 +1201,7 @@ const PRESETS=[
   {id:'A',name:'땅 사기만',note:'땅은 사고, 곡식 없이 시작하고, 땅 넓히기는 1칸이에요.',s:{seasonLand:2,expandCells:1,startGrain:0}},
   {id:'B',name:'지난해 곡식만',note:'땅은 공짜로 받고, 곡식 2개를 들고 시작하고, 땅 넓히기는 1칸이에요.',s:{seasonLand:1,expandCells:1,startGrain:2}},
 ];
-const STORE='farmNums11';
+const STORE='farmNums12';
 let g=null, cfg=null, answers=[], ui={mode:null,pay:'wood'}, botTimer=null, viewPid=null, lastHuman=null;
 
 // ---------- setup screen
@@ -1151,13 +1227,17 @@ function readSettings(){ const s={}; NUMS.forEach(([k])=>{ const v=parseInt($('n
 function landText(s){ const m=s.seasonLand, ex=s.expandCells;
   const a=m===1?'철마다 모두 내 땅 옆 1칸을 받아요.':m===2?'철마다 한 번, 나무 1이나 음식 1을 내고 내 땅 옆 1칸을 살 수 있어요.':'';
   return `${a} 일터의 "땅 넓히기" 칸에 일꾼을 보내면 땅 ${ex}칸을 더 가져와요.`; }
+function winterText(s){ const f=s.foodPerWorker, c=s.coldYear>0&&s.coldFood>0;
+  return `가을이 끝나면 겨울: 밭의 곡식을 거두고, 일꾼 1명당 음식 ${f}개를 내요.${c?` ${s.coldYear}년째부터는 겨울이 길고 추워져 1명당 ${f+s.coldFood}개를 내요.`:''} 모자라면 빚 카드(-${s.debtPoints}점). 화면 맨 위에 겨울까지 남은 철과 낼 음식이 늘 보여요.`; }
+function storeText(s){ return s.storeBase>0?`곳간: 겨울을 넘길 때 곡식·나무·돌은 모두 합쳐 곳간 칸 수(처음 ${s.storeBase}칸)만큼만 남아요. 넘치면 가장 많은 것부터 버려요. 짓기 칸에서 곳간 1채(나무 ${s.storeCost})를 지으면 ${s.storeAdd}칸 늘어요. 겨울에 곡식은 먹일 만큼만 음식으로 바꿀 수 있어요.`:''; }
+function bigText(s){ return s.bigBuild?`${s.bigYear}년째부터 "큰 공사" 칸이 열려요. 돌집(돌 ${s.houseStone}, ${s.housePts}점), 방앗간(나무 ${s.millWood}, 1점 + 게임 끝에 곳간 곡식 3개마다 1점, 4점까지)은 한 번씩, 성당 보태기(곡식·나무·돌 아무거나 5개, 2점)는 여러 번 할 수 있어요.`:''; }
 function showTab(lab){ $('panePlay').hidden=lab; $('paneLab').hidden=!lab; $('tabPlay').setAttribute('aria-selected',String(!lab)); $('tabLab').setAttribute('aria-selected',String(lab)); if(!lab) numNote(); }
 $('tabPlay').onclick=()=>showTab(false); $('tabLab').onclick=()=>showTab(true);
 function numNote(){ const s=readSettings(); const changed=NUMS.filter(([k])=>s[k]!==DEFAULTS[k]).map(([,l])=>l.replace(/ \(.*\)$/,''));
   const seed=$('seed').value.trim();
   let t=changed.length?`실험실에서 바꾼 숫자 ${changed.length}개로 해요: ${changed.join(', ')}.`:'기본 숫자로 해요.';
   if(seed) t+=` 판 번호 ${seed}번으로 섞어요.`;
-  $('numNote').textContent=t+' 바꾸려면 실험실 탭에서요.'; $('howLand').textContent=landText(s); $('yrsTxt').textContent=s.years; }
+  $('numNote').textContent=t+' 바꾸려면 실험실 탭에서요.'; $('howLand').textContent=landText(s); $('howWinter').textContent=winterText(s); [['howStore',storeText(s)],['howBig',bigText(s)]].forEach(([id,t])=>{ $(id).textContent=t; $(id).hidden=!t; }); $('yrsTxt').textContent=s.years; }
 numNote(); presetUI();
 function readPlayers(){ return [...document.querySelectorAll('.seat')].map((s,i)=>({name:s.querySelector('input').value.trim()||PNAMES[i],human:s.querySelector('select').value==='h'})); }
 
@@ -1371,13 +1451,18 @@ function renderPrompt(){
     case 'sow': h=`<h3>${nm}: 씨 뿌리기${note}</h3><p>곡식 ${p.grain}개, 빈 밭에 몇 개 뿌릴까요? 1개 뿌리면 그 밭에 곡식 ${g.o.sowAmount}개가 쌓여요.</p><div class="row">${Array.from({length:P.max},(_,i)=>`<button data-sow="${i+1}" class="${i+1===P.max?'main':''}">밭 ${i+1}개</button>`).join('')}<button data-sow="0">다른 칸 고르기</button></div>`; break;
     case 'build': {
       if(ui.mode==='pasture') h=`<h3>${nm}: 목장 짓기${note}</h3><p>지도에서 목장으로 바꿀 풀밭을 누르세요 (나무 ${P.cost}).</p><div class="row"><button id="buildBack">뒤로</button></div>`;
-      else h=`<h3>${nm}: 짓기${note}</h3><p>나무 ${p.wood}, 돌 ${p.stone}</p><div class="row">${P.canP?`<button id="bPas">목장 짓기 (나무 ${P.cost})</button>`:''}${P.canR?`<button id="bRoom">방 1칸 늘리기 (나무 4·돌 1)</button>`:''}${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-bskip>그만</button>'}</div>`;
+      else h=`<h3>${nm}: 짓기${note}</h3><p>나무 ${p.wood}, 돌 ${p.stone}</p><div class="row">${P.canP?`<button id="bPas">목장 짓기 (나무 ${P.cost})</button>`:''}${P.canR?`<button id="bRoom">방 1칸 늘리기 (나무 4·돌 1)</button>`:''}${P.canS?`<button id="bStore">곳간 짓기 (나무 ${P.storeCost}, ${P.storeAdd}칸 더)</button>`:''}${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-bskip>그만</button>'}</div>`;
       break; }
     case 'cards': h=`<h3>${nm}: 카드 내려놓기 <span class="hint">(${P.toolsOnly?'목수 덕에 도구 1장 더':`앞으로 ${P.max}장까지`})</span>${note}</h3><p>가운데 창에서 내려놓을 카드를 누르세요.</p><div class="row"><button data-reopen>카드 창 다시 열기</button>${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-skip>그만 내려놓기</button>'}</div>`; break;
+    case 'major': { const pay=P.pay, payTxt=[pay.grain&&`곡식 ${pay.grain}`,pay.wood&&`나무 ${pay.wood}`,pay.stone&&`돌 ${pay.stone}`].filter(Boolean).join('·');
+      const lab=id=>id==='stonehouse'?`돌집 짓기 (돌 ${g.o.houseStone} → ${g.o.housePts}점)`:id==='mill'?`방앗간 짓기 (나무 ${g.o.millWood} → 1점, 끝에 곡식 점수)`:`성당 보태기 (${payTxt} → 2점)`;
+      h=`<h3>${nm}: 큰 공사${note}</h3><p>하나를 골라요. 곡식 ${p.grain}, 나무 ${p.wood}, 돌 ${p.stone}.</p><div class="row">${P.options.map(id=>`<button data-big="${id}">${lab(id)}</button>`).join('')}<button data-back>다른 칸 고르기</button></div>`; break; }
     case 'feed': {
-      const short=Math.max(0,P.need-p.food);
-      h=`<h3>겨울 · ${nm}: 식구 먹이기${note}</h3><p>음식 <b>${P.need}</b>개가 필요해요. 가진 음식 <b>${p.food}</b>개${short?`, <b style="color:var(--accent)">${short}개 모자라요</b> (모자란 만큼 빚 카드)`:'로 충분해요'}.</p>
-        <div class="row">${p.grain?`<button data-feed="grain">곡식 1 → 음식 ${g.grainValue(p)}</button>`:''}${g.has(p,'빵 가마')&&!p.ovenUsed&&p.grain?`<button data-feed="oven">빵 가마: 곡식 1 → 음식 4</button>`:''}${ANI.filter(a=>p.animals[a]).map(a=>`<button data-kill="${a}">${ANI_NAME[a]} 잡기 (음식 ${g.killValue(p,a)+(g.has(p,'요리사')&&p.killsThisWinter<2?1:0)})</button>`).join('')}<button data-feed="auto">알아서 채우기</button><button class="main" data-feed="done">먹이기</button></div>`; break; }
+      const short=Math.max(0,P.need-p.food); const capOn=g.o.storeBase>0; const lost=capOn?g.spoilPlan(p):null; const lostN=lost?lost.grain+lost.wood+lost.stone:0;
+      const store=capOn?`<p>곳간 ${g.storeCap(p)}칸에 곡식·나무·돌 ${g.stored(p)}개${lostN?` → 먹이고 나서 <b style="color:var(--accent)">${[lost.grain&&`곡식 ${lost.grain}`,lost.wood&&`나무 ${lost.wood}`,lost.stone&&`돌 ${lost.stone}`].filter(Boolean).join('·')}이 버려져요</b>`:', 넘치지 않아요'}.</p>`:'';
+      const canGrain=p.grain&&(!capOn||short>0);
+      h=`<h3>겨울 · ${nm}: 식구 먹이기${note}</h3><p>음식 <b>${P.need}</b>개가 필요해요. 가진 음식 <b>${p.food}</b>개${short?`, <b style="color:var(--accent)">${short}개 모자라요</b> (모자란 만큼 빚 카드)`:'로 충분해요'}.</p>${store}
+        <div class="row">${canGrain?`<button data-feed="grain">곡식 1 → 음식 ${g.grainValue(p)}</button>`:''}${g.has(p,'빵 가마')&&!p.ovenUsed&&p.grain&&(!capOn||short>0)?`<button data-feed="oven">빵 가마: 곡식 1 → 음식 4</button>`:''}${ANI.filter(a=>p.animals[a]).map(a=>`<button data-kill="${a}">${ANI_NAME[a]} 잡기 (음식 ${g.killValue(p,a)+(g.has(p,'요리사')&&p.killsThisWinter<2?1:0)})</button>`).join('')}<button data-feed="auto">알아서 채우기</button><button class="main" data-feed="done">먹이기</button></div>`; break; }
   }
   el.innerHTML=h;
 }
@@ -1397,6 +1482,8 @@ $('prompt').addEventListener('click',e=>{
   if(b.id==='bPas'){ ui.mode='pasture'; render(); return; }
   if(b.id==='buildBack'){ ui.mode=null; render(); return; }
   if(b.id==='bRoom'){ send({act:'room'}); return; }
+  if(b.id==='bStore'){ send({act:'store'}); return; }
+  if(b.dataset.big){ send({id:b.dataset.big}); return; }
   if('bskip' in b.dataset){ send({act:'skip'}); return; }
   if(b.dataset.feed){ send({act:b.dataset.feed}); return; }
   if(b.dataset.kill){ send({act:'kill',a:b.dataset.kill}); return; }
@@ -1430,11 +1517,11 @@ $('ovbox').addEventListener('click',e=>{
   if('back' in b.dataset){ closeOv(); send({back:true}); return; }
 });
 function openEnd(){
-  const sc=g.results; const cols=[['land','땅'],['fields','밭'],['sheep','양'],['pig','돼지'],['cow','소'],['workers','일꾼'],['cards','카드'],['debt','빚'],['total','합계']];
+  const sc=g.results; const cols=[['land','땅'],['fields','밭'],['sheep','양'],['pig','돼지'],['cow','소'],['workers','일꾼'],['cards','카드'],...(g.o.bigBuild?[['big','큰 공사']]:[]),['debt','빚'],['total','합계']];
   openOv('end',`<h3>끝! ${g.winners.map(i=>esc(g.players[i].name)).join(', ')} 이겼어요</h3>
   <div class="scroll" style="width:760px"><table><thead><tr><th>이름</th>${cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>
   ${sc.map((s,i)=>`<tr class="${g.winners.includes(i)?'win':''}"><td><i class="dot" style="background:${COLORS[i]}"></i> ${esc(g.players[i].name)}</td>${cols.map(c=>`<td>${s[c[0]]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <p class="hint" style="max-width:760px">땅 1칸 1점, 밭 1개 1점 더. 가축은 종류마다 1~2마리 1점, 3~5마리 2점, 6마리 이상 3점, 없으면 -1점. 일꾼 1명 2점. 빚 1장 -${g.o.debtPoints}점.</p>
+  <p class="hint" style="max-width:760px">땅 1칸 1점, 밭 1개 1점 더. 가축은 종류마다 1~2마리 1점, 3~5마리 2점, 6마리 이상 3점, 없으면 -1점. 일꾼 1명 2점.${g.o.bigBuild?` 큰 공사: 돌집 ${g.o.housePts}점, 방앗간 1점 + 곳간 곡식 3개마다 1점(4점까지), 성당 보태기 1번에 2점.`:''} 빚 1장 -${g.o.debtPoints}점.</p>
   <div class="row"><button class="main" data-again>같은 설정으로 새 판</button><button data-closeov>지도 보기</button></div>`); }
 function openLog(){
   openOv('log',`<h3>기록 <span class="hint">판 번호 ${g.seed}</span></h3><div id="ovlog">${g.log.map(l=>l.text.startsWith('──')?`<div class="hd">${esc(l.text.replace(/─/g,'').trim())}</div>`:`<div style="border-left-color:${l.pid>=0?COLORS[l.pid]:'transparent'}">${esc(l.text)}</div>`).join('')}</div><div class="row"><button class="main" data-closeov>닫기</button></div>`);
@@ -1455,7 +1542,8 @@ function spaceView(s,pid){
     case 'stone': return [`{돌} 돌 +${1+T('rock')+(has('곡괭이')?1:0)}`,'1개 + 내 돌밭 1칸마다 1개'];
     case 'fish': { const st=T('stream'); return [`{음식} 음식 +${1+st+(has('어부')?1+(st>=3?1:0):0)}`,'1개 + 내 개울 1칸마다 1개']; }
     case 'market': { const mk=g.market, t=ANI.filter(a=>mk[a]).map(a=>`{${ANI_NAME[a]}} ${mk[a]}`).join(' '); return [t?`가축 ${t}`:'지금 비어 있음','쌓인 가축을 모두 가져와요. 철마다 양이 1마리씩, 2년째부터 돼지, 3년째부터 소도 늘어요. 둘 자리(목장, 집 방)가 없으면 음식으로 바뀌어요.'];}
-    case 'build': return [`목장 [나무]${has('울타리꾼')?1:2} · 방 [나무]4 [돌]1`,'목장은 내 풀밭에 지어요 (가축 3마리). 방을 늘려야 식구를 늘릴 수 있어요.'];
+    case 'build': return [o.storeBase>0?((has('울타리꾼')?1:2)===o.storeCost?`목장·곳간 [나무]${o.storeCost} · 방`:`목장 [나무]${has('울타리꾼')?1:2} · 곳간 [나무]${o.storeCost} · 방`):`목장 [나무]${has('울타리꾼')?1:2} · 방 [나무]4 [돌]1`,'목장은 내 풀밭에 지어요 (가축 3마리). 방을 늘려야 식구를 늘릴 수 있어요.'+(o.storeBase>0?` 곳간을 지으면 겨울을 넘기는 곡식·나무·돌이 ${o.storeAdd}칸 늘어요 (지금 ${g.storeCap(p)}칸).`:'')];
+    case 'major': return [`돌집 [돌]${o.houseStone} · 방앗간 [나무]${o.millWood}`,(g.year<o.bigYear?`${o.bigYear}년째부터 열려요. `:'')+`한 번 갈 때 하나를 지어요. 돌집 ${o.housePts}점(한 번만). 방앗간 1점, 게임 끝에 곳간의 곡식 3개마다 1점 더, 4점까지(한 번만). 성당 보태기: 곡식·나무·돌 아무거나 5개, 가장 많은 것부터 내고 2점(여러 번).`];
     case 'cards': return ['카드 2장까지','손에 든 카드를 2장까지 내려놓아요.'];
     case 'first': return ['첫 차례 · {음식} 음식 +1','다음 철에 내가 가장 먼저 땅을 사고 일꾼을 보내요. 아무도 안 오면 지금 첫 차례인 사람이 그대로 먼저 해요.'];
     case 'family': return ['일꾼 +1', (g.year<2?'2년째부터 열려요. ':'')+'빈 방이 있어야 해요. 새 식구는 다음 철부터 일하고, 겨울에 음식을 먹어요.'];
@@ -1541,7 +1629,7 @@ function renderPlayers(){
   $('me').classList.toggle('got',!!(gotEl&&gotEl.pid===p.id)); $('me').style.setProperty('--pc',p.color); $('me').style.animationDelay=gotEl&&gotEl.pid===p.id?`-${(performance.now()-gotEl.t0)|0}ms`:'';
   $('me').innerHTML=`<div class="pl-h"><i class="dot" style="background:${p.color}"></i><span class="pl-name">${esc(p.name)}</span>${p.human?'':'<span class="hint">컴퓨터</span>'}${g.first===p.id?`<span class="badge">첫 차례</span>`:''}${viewPid!=null?'<button data-back style="min-height:26px;padding:0 8px;font-size:12px">내 것 보기</button>':''}<span class="pl-score">${ic('icon_score')}${sc.total}점</span></div>
     <div class="stats">${st('res_food',p.food,'음식')}${st('res_grain',p.grain,'곡식')}${st('res_wood',p.wood,'나무')}${st('res_stone',p.stone,'돌')}${st('worker_'+WCOL[p.id],left!=null?`${left}/${p.workers}`:p.workers,left!=null?'남은 일꾼':'일꾼')}${st('icon_room',p.rooms,'방')}${st('animal_sheep',p.animals.sheep,'양')}${st('animal_pig',p.animals.pig,'돼지')}${st('animal_cow',p.animals.cow,'소')}</div>
-    <div class="pl-land">땅 <b>${g.land(p.id).length}</b> · 밭 <b>${g.fields(p.id).length}</b> · 목장 <b>${g.pastures(p.id).length}</b>${pend?` · 새 식구 ${pend}`:''}${p.debt?` · <span class="debt">빚 ${p.debt}장</span>`:''}</div>
+    <div class="pl-land">땅 <b>${g.land(p.id).length}</b> · 밭 <b>${g.fields(p.id).length}</b> · 목장 <b>${g.pastures(p.id).length}</b>${g.o.storeBase>0?` · 곳간 <b>${g.stored(p)}</b>/${g.storeCap(p)}칸`:''}${pend?` · 새 식구 ${pend}`:''}${p.debt?` · <span class="debt">빚 ${p.debt}장</span>`:''}${(p.bigs.length||p.church)?` · ${[...p.bigs.map(id=>BIG[id].name),p.church?`성당 ${p.church}번`:''].filter(Boolean).join('·')}`:''}</div>
     <h4 class="sec">카드 <span>내려놓은 ${p.played.length}장 · 손에 ${p.hand.length}장 (점선)</span></h4><div class="mcs">${slots.join('')}</div>`;
   $('others').innerHTML=g.players.filter(q=>q.id!==f).map(q=>{ const s2=g.score(q.id);
     return `<button class="oline${gotIs(q.id)?' got':''}" style="border-left-color:${q.color};${gotSty(q.id)}" data-view="${q.id}"><span class="nm"><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}</span><span>점수 <b>${s2.total}</b></span><span>음식 <b>${q.food}</b>/${g.winterOutlook(q.id).need}</span><span>땅 <b>${g.land(q.id).length}</b></span>${q.debt?`<span style="color:var(--accent)">빚 <b>${q.debt}</b></span>`:''}<span class="more">보기</span></button>`; }).join('');
@@ -1566,18 +1654,24 @@ function renderTop(){
   el.dataset.pop='winter';
   const pid=focusPid(), p=g.players[pid], w=g.winterOutlook(pid);
   const who=`<i class="dot" style="background:${p.color}"></i>`;
-  if(wint){ el.className='snow'; el.innerHTML=`${who} 겨울: 낼 음식 <b>${w.need}</b> · 가진 음식 <b>${w.food}</b><span class="verdict">거두기 → 먹이기 → 새끼</span>`; return; }
+  if(wint){ el.className='snow'; el.innerHTML=`${who} 겨울: 낼 음식 <b>${w.need}</b> · 가진 음식 <b>${w.food}</b>${g.o.storeBase>0?` · 곳간 ${g.stored(p)}/${g.storeCap(p)}`:''}<span class="verdict">거두기 → 먹이기 → 곳간 → 새끼</span>`; return; }
   let cls, verdict;
   if(w.short===0){ cls='ok'; verdict='음식 충분'; }
   else if(w.shortAll===0){ cls='warn'; verdict='곡식을 바꾸면 돼요'; }
   else if(w.seasonsLeft>1){ cls='warn'; verdict=`${w.shortAll}개 더 모아야 해요`; }
   else { cls='bad'; verdict=`${w.shortAll}개 모자라요`; }
   el.className=cls;
-  el.innerHTML=`${who} ${w.seasonsLeft===1?'이번 가을 뒤 겨울':`겨울까지 ${w.seasonsLeft}철`} · ${ic('res_food')}<b>${w.food}</b>/<b>${w.need}</b><span class="verdict">${verdict}</span>`;
+  const cold=g.fpw()>g.o.foodPerWorker?`<span class="cold">1명당 ${g.fpw()}개</span>`:'';
+  let st=''; if(g.o.storeBase>0){ const so=g.storeOutlook(pid); st=` · <span class="store${so.over?' over':''}">곳간 <b>${so.now}</b>/${so.cap}${so.over?` 넘침 ${so.over}`:''}</span>`; }
+  el.innerHTML=`${who} ${w.seasonsLeft===1?'이번 가을 뒤 겨울':`겨울까지 ${w.seasonsLeft}철`} · ${ic('res_food')}<b>${w.food}</b>/<b>${w.need}</b>${cold}${st}<span class="verdict">${verdict}</span>`;
 }
 function winterPop(){ const pid=focusPid(), p=g.players[pid], w=g.winterOutlook(pid);
   const tip=(w.grain||w.harvest)?`곡식 ${w.grain}개${w.harvest?`와 겨울에 거둘 곡식 ${w.harvest}개`:''}를 음식 ${w.fromGrain}개로 바꿀 수 있어요.`:'';
-  return `<div class="ph"><h4>${esc(p.name)}의 겨울 음식</h4></div><p>겨울에 일꾼 1명당 음식 ${g.o.foodPerWorker}개를 내요. 낼 음식 <b>${w.need}</b>개, 가진 음식 <b>${w.food}</b>개.</p>${tip?`<p>${tip}</p>`:''}${w.shortAll>0?`<p><b>${w.shortAll}개</b>가 더 있어야 해요. 물고기 잡기, 곡식 받기${g.n>=3?', 날품팔이':''}, 가축 잡기로 메울 수 있어요. 못 메우면 모자란 1개마다 빚 카드 1장(-${g.o.debtPoints}점).</p>`:''}`; }
+  const o=g.o, coldOn=o.coldYear>0&&o.coldFood>0, fNow=g.fpw(), fNext=g.fpw(g.year+1);
+  const coldTxt=coldOn?(g.year<o.coldYear?` ${o.coldYear}년째부터는 겨울이 길고 추워져 1명당 ${o.foodPerWorker+o.coldFood}개를 내요.`:' 3년째부터 겨울이 추워져 1명당 '+fNow+'개를 내요.'):'';
+  const so=o.storeBase>0?g.storeOutlook(pid):null;
+  const storeTxt=so?`<p>곳간 ${so.cap}칸: 겨울을 넘기는 곡식·나무·돌은 합쳐서 ${so.cap}개까지예요. 지금 ${so.now}개${so.over?`, 이대로면 거두고 먹인 뒤 <b>${so.over}개가 버려져요</b> (가장 많은 것부터). 곳간을 짓거나${o.bigBuild&&g.year>=o.bigYear?' 큰 공사에 쓰거나':''} 미리 써 두세요.`:', 이번 겨울엔 넘치지 않아요.'}</p>`:'';
+  return `<div class="ph"><h4>${esc(p.name)}의 겨울 음식</h4></div><p>이번 겨울엔 일꾼 1명당 음식 ${fNow}개를 내요.${coldTxt.replace(' 3년째',' '+o.coldYear+'년째')} 낼 음식 <b>${w.need}</b>개, 가진 음식 <b>${w.food}</b>개.</p>${tip?`<p>${tip}</p>`:''}${w.shortAll>0?`<p><b>${w.shortAll}개</b>가 더 있어야 해요. 물고기 잡기, 곡식 받기${g.n>=3?', 날품팔이':''}, 가축 잡기로 메울 수 있어요. 못 메우면 모자란 1개마다 빚 카드 1장(-${g.o.debtPoints}점).</p>`:''}${storeTxt}`; }
 function lastWinterLines(){ return g.log.filter(l=>l.y===g.year-1&&l.s===3&&/먹이기|새끼/.test(l.text)); }
 function lastWinterNote(){
   if(!g||g.phase!=='work'||g.season!==0||g.year<2) return '';
