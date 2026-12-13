@@ -282,7 +282,7 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
       <h2 style="font-size:26px">이렇게 해요</h2>
       <ol>
         <li>처음에 받은 재주 4장, 도구 4장 중 3장씩 남겨요.</li>
-        <li>지도는 처음부터 깔려 있고 안개에 덮여 있어요. 내 땅 바로 옆(위·아래·왼쪽·오른쪽) 칸만 보이고, 그 칸만 가져올 수 있어요. 다른 사람이 가진 땅은 모두에게 보여요.</li>
+        <li>지도는 처음부터 깔려 있고 안개에 덮여 있어요. 누구 땅이든 그 바로 옆(위·아래·왼쪽·오른쪽) 칸은 안개가 걷혀 모두에게 보여요. 땅은 내 땅 바로 옆 칸만 가져올 수 있어요. 다른 사람이 가진 땅도 모두에게 보여요.</li>
         <li id="howLand"></li>
         <li>돌아가며 일꾼 1명씩 일터 칸에 보내요. 노랗게 빛나는 칸만 갈 수 있어요. 칸이나 카드에 마우스를 올리거나 ⓘ를 누르면 자세한 설명이 떠요.</li>
         <li>가을이 끝나면 겨울: 밭의 곡식을 거두고, 일꾼 1명당 음식 2개를 내요. 모자라면 빚 카드(-3점). 화면 맨 위에 겨울까지 남은 철과 낼 음식이 늘 보여요.</li>
@@ -455,7 +455,7 @@ function cardFx(c,o){ return (o&&o.fog&&c.fogFx)||c.fx; }
 
 const DEFAULTS = {startFood:3, startWood:2, foodPerWorker:2, debtPoints:3, sowAmount:3, harvestPerField:9, animalsPerRoom:1, houseFlat:0,
   grass:30, forest:14, rock:10, stream:10, extraSpaces:2, tradeMax:2, tradeRate:2, tilesPerPlayer:21, years:5, idleFood:1,
-  fog:1, fogCells:29, surveyOnce:1, surveyCost:1, hunterPerSeason:0, buy2Cost:2, axeForest:0, peddlerFood:1, peddlerGrain:0, peddlerWood:2, fogShared:0, seasonLand:2, expandCells:2, startGrain:2};
+  fog:1, fogCells:29, surveyOnce:1, surveyCost:1, hunterPerSeason:0, buy2Cost:2, axeForest:0, peddlerFood:1, peddlerGrain:0, peddlerWood:2, fogShared:1, seasonLand:2, expandCells:2, startGrain:2};
 function cardText(c,o){ return (o&&o.fog&&c.fogText)||c.text; }
 function spaceDesc(sp,o){ return (o&&o.fog&&sp.fogDesc)||sp.desc; }
 const ROUGH = {grass:'green', forest:'green', rock:'grey', stream:'wet'};
@@ -1116,7 +1116,8 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NUMS=[['years','몇 해 하는지'],['startFood','시작 음식'],['startGrain','시작 곡식 (지난해에 거둔 곡식)'],['startWood','시작 나무'],['seasonLand','철마다 땅 (1 = 1칸 공짜, 2 = 나무 1이나 음식 1로 1칸 살 수 있음, 0 = 없음)'],['expandCells','땅 넓히기 칸에서 받는 땅 칸 수'],['foodPerWorker','일꾼 1명당 겨울 음식'],['debtPoints','빚 카드 1장 감점'],['sowAmount','씨 뿌리면 쌓이는 곡식'],['harvestPerField','겨울에 밭마다 거두는 곡식 (9 = 모두)'],['animalsPerRoom','집 방 1칸에 둘 수 있는 가축'],['fogCells','1명당 지도 칸 수 (4년 기준, 해 수에 맞춰 늘고 줄어요 · 이 칸 수가 다 들어가는 가장 작은 정사각형으로 만들어요)'],['grass','지도 풀밭 비율'],['forest','지도 숲 비율'],['rock','지도 돌밭 비율'],['stream','지도 개울 비율'],['idleFood','갈 칸 없는 일꾼의 집안일 음식 (나무 1개와 골라요 · 0 = 그냥 쉼)'],['tradeMax','장터에서 한 번에 팔 수 있는 곡식·가축 수'],['tradeRate','장터에서 하나 팔면 받는 음식'],['extraSpaces','3~4명 판 일터 더하기 (2 = 지금: 3명 +2칸, 4명 +4칸 · 1 = 예전: 3명 +1칸, 4명 +2칸 · 0 = 끔)'],['fogShared','걷힌 안개를 모두 같이 봄 (0 = 내 땅 옆만, 1 = 누구 땅 옆이든)']];
 const PRESETS=[
-  {id:'now',name:'기본 규칙',note:'철마다 한 번 나무 1이나 음식 1로 땅 1칸을 살 수 있고, 지난해 곡식 2개를 들고 시작하고, 땅 넓히기 칸에서 2칸을 받아요. 5년 판, 지도는 정사각형 (2명 9×9, 3명 11×11, 4명 13×13). 일터는 2명 12칸, 3명 14칸, 4명 16칸.',s:{}},
+  {id:'now',name:'기본 규칙',note:'철마다 한 번 나무 1이나 음식 1로 땅 1칸을 살 수 있고, 지난해 곡식 2개를 들고 시작하고, 땅 넓히기 칸에서 2칸을 받아요. 5년 판, 지도는 정사각형 (2명 9×9, 3명 11×11, 4명 13×13). 일터는 2명 12칸, 3명 14칸, 4명 16칸. 누구 땅 옆이든 걷힌 안개는 모두 같이 봐요.',s:{}},
+  {id:'fogMine',name:'안개 따로 보기',note:'다른 건 기본 규칙 그대로, 안개만 예전처럼 내 땅 바로 옆 칸만 걷혀 보여요. 다른 사람 땅 옆은 안개로 덮여 있어요.',s:{fogShared:0}},
   {id:'sp1',name:'일터 예전 수',note:'다른 건 기본 규칙 그대로, 일터만 3명 12칸, 4명 13칸이에요.',s:{extraSpaces:1}},
   {id:'map29',name:'지도 예전 크기',note:'다른 건 기본 규칙 그대로, 지도만 1명당 29칸이에요.',s:{fogCells:23}},
   {id:'free',name:'공짜 땅 (바꾸기 전)',note:'철마다 땅 1칸을 공짜로 받고, 곡식 없이 시작하고, 땅 넓히기는 1칸이에요. 5년 판, 지도는 1명당 29칸.',s:{seasonLand:1,expandCells:1,startGrain:0,fogCells:23,extraSpaces:1}},
@@ -1124,7 +1125,7 @@ const PRESETS=[
   {id:'A',name:'땅 사기만',note:'땅은 사고, 곡식 없이 시작하고, 땅 넓히기는 1칸이에요.',s:{seasonLand:2,expandCells:1,startGrain:0}},
   {id:'B',name:'지난해 곡식만',note:'땅은 공짜로 받고, 곡식 2개를 들고 시작하고, 땅 넓히기는 1칸이에요.',s:{seasonLand:1,expandCells:1,startGrain:2}},
 ];
-const STORE='farmNums10';
+const STORE='farmNums11';
 let g=null, cfg=null, answers=[], ui={mode:null,pay:'wood'}, botTimer=null, viewPid=null, lastHuman=null;
 
 // ---------- setup screen
@@ -1316,7 +1317,7 @@ function renderMap(){
   claim.forEach(o=>{ s+=`<g class="cell" data-x="${o.x}" data-y="${o.y}" role="button" tabindex="0" aria-label="${TILE_NAME[o.see]} 가져오기"><rect x="${o.x*C+2}" y="${o.y*C+2}" width="${C-4}" height="${C-4}" rx="5" fill="#e8b73022" stroke="#e8b730" stroke-width="4" stroke-dasharray="6 4"/></g>`; });
   picks.forEach(t=>{ s+=`<rect class="cell" data-x="${t.x}" data-y="${t.y}" role="button" tabindex="0" aria-label="이 땅 고르기" x="${t.x*C+2}" y="${t.y*C+2}" width="${C-4}" height="${C-4}" rx="5" fill="#e8b73033" stroke="#e8b730" stroke-width="4" stroke-dasharray="6 4"/>`; });
   svg.innerHTML=s;
-  $('mapnote').textContent=`${g.label()} · 주인 없는 땅 ${g.terrain.size}칸 · 안개는 ${g.players[viewer].name} 눈으로 보여요`;
+  $('mapnote').textContent=`${g.label()} · 주인 없는 땅 ${g.terrain.size}칸 · `+(g.o.fogShared?'걷힌 안개는 모두 같이 봐요':`안개는 ${g.players[viewer].name} 눈으로 보여요`);
 }
 $('map').addEventListener('click',e=>{ const c=e.target.closest('.cell'); if(c) cellClick(+c.dataset.x,+c.dataset.y); });
 $('map').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ const c=e.target.closest('.cell'); if(c){e.preventDefault(); cellClick(+c.dataset.x,+c.dataset.y);} } });
@@ -1497,7 +1498,7 @@ function popHtml(key){
     const P=g.pending; const can=P&&P.type==='worker'&&g.players[P.pid].human&&P.options.includes(id);
     let why=''; if(occ!=null) why=`${esc(g.players[occ].name)} 일꾼이 와 있어요.`; else if(P&&P.type==='worker'&&g.players[P.pid].human&&!can) why=(g.backed&&g.backed.pid===P.pid&&g.backed.turn===g.turnNo&&g.backed.ids.includes(id))?'방금 되돌린 칸이라 이번에는 다른 칸을 골라요.':'지금은 갈 수 없어요 (조건이 안 맞아요).'; else if(can) why='누르면 일꾼을 보내요.';
     return `<div class="ph">${ART?`<img src="art/space_${id}.png" alt="">`:''}<h4>${s.name}</h4></div><div class="pgain">${fxh(gain)}</div>${note?`<p>${fxh(note)}</p>`:''}<p class="hint">${why}</p>`; }
-  if(kind==='legend') return `<div class="ph"><h4>지도 보는 법</h4></div><div class="legend">${ART?`<span><img src="art/tile_grass.png" alt="">풀밭</span><span><img src="art/tile_forest.png" alt="">숲 (나무)</span><span><img src="art/tile_rock.png" alt="">돌밭 (돌)</span><span><img src="art/tile_stream_2.png" alt="">개울 (물고기)</span><span><img src="art/tile_field_grain.png" alt="">밭 · 숫자 = 곡식</span><span><img src="art/over_fence.png" alt="" style="background:#8fc46a">목장</span><span><img src="art/over_fog.png" alt="">안개 = 안 보임</span>`:`<span><i class="sw" style="background:#8fc46a"></i>풀밭</span><span><i class="sw" style="background:#2f7d3b"></i>숲 (나무)</span><span><i class="sw" style="background:#a3a39a"></i>돌밭 (돌)</span><span><i class="sw" style="background:#4aa3df"></i>개울 (물고기)</span><span><i class="sw" style="background:#8b5a2b"></i>밭 · 숫자 = 곡식</span><span><i class="sw" style="border:2px dashed #5a3b1c"></i>목장</span><span><i class="sw" style="background:#6f736a"></i>안개 = 안 보임</span>`}<span>색 테두리 = 그 사람 땅</span></div><p class="hint">내 땅 바로 옆 칸만 보이고, 그 칸만 가져올 수 있어요. 다른 사람이 가진 땅은 모두에게 보여요.</p>`;
+  if(kind==='legend') return `<div class="ph"><h4>지도 보는 법</h4></div><div class="legend">${ART?`<span><img src="art/tile_grass.png" alt="">풀밭</span><span><img src="art/tile_forest.png" alt="">숲 (나무)</span><span><img src="art/tile_rock.png" alt="">돌밭 (돌)</span><span><img src="art/tile_stream_2.png" alt="">개울 (물고기)</span><span><img src="art/tile_field_grain.png" alt="">밭 · 숫자 = 곡식</span><span><img src="art/over_fence.png" alt="" style="background:#8fc46a">목장</span><span><img src="art/over_fog.png" alt="">안개 = 안 보임</span>`:`<span><i class="sw" style="background:#8fc46a"></i>풀밭</span><span><i class="sw" style="background:#2f7d3b"></i>숲 (나무)</span><span><i class="sw" style="background:#a3a39a"></i>돌밭 (돌)</span><span><i class="sw" style="background:#4aa3df"></i>개울 (물고기)</span><span><i class="sw" style="background:#8b5a2b"></i>밭 · 숫자 = 곡식</span><span><i class="sw" style="border:2px dashed #5a3b1c"></i>목장</span><span><i class="sw" style="background:#6f736a"></i>안개 = 안 보임</span>`}<span>색 테두리 = 그 사람 땅</span></div><p class="hint">${g&&!g.o.fogShared?'내 땅 바로 옆 칸만 보여요.':'누구 땅이든 바로 옆 칸은 안개가 걷혀 모두에게 보여요.'} 땅은 내 땅 바로 옆 칸만 가져올 수 있어요. 다른 사람이 가진 땅은 모두에게 보여요.</p>`;
   if(kind==='winter'){ return winterPop(); }
   if(kind==='lastwinter'){ const lines=lastWinterLines(); return `<div class="ph"><h4>지난겨울 (${g.year-1}년째) 결과</h4></div>${lines.map(l=>`<div style="border-left:4px solid ${l.pid>=0?COLORS[l.pid]:'transparent'};padding-left:6px">${esc(l.text)}</div>`).join('')}`; }
   return '';
