@@ -123,6 +123,9 @@ html:not(.art) .sp{grid-template-columns:0 minmax(0,1fr);column-gap:0}
 #prompt h3{font-size:20px;margin-bottom:3px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 #prompt h3 .hint{font-family:"Noto Sans KR"}
 #prompt p{margin:2px 0;font-size:14.5px}
+#prompt .recent{font-size:14px;line-height:1.45}
+#prompt .recent div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:4px solid transparent;padding-left:7px;color:var(--soft)}
+#prompt .recent div:last-child{color:var(--ink);font-weight:700}
 #prompt .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 #prompt .row button{min-height:34px;padding:2px 10px;font-size:14px}
 #prompt .row button[aria-pressed=true]{border:2px solid var(--head);background:var(--hl);font-weight:700}
@@ -174,6 +177,30 @@ html:not(.art) .mc{grid-template-columns:0 minmax(0,1fr);column-gap:0}
 #logmini button{min-height:26px;padding:0 8px;font-size:12.5px}
 
 /* overlay (card choosing, end, log, help) */
+/* ---------- who has workers left, who took what, cards put down (보이게 하기) */
+#crew{display:grid;grid-template-columns:1fr 1fr;gap:4px 6px;margin:-2px 0 8px}
+#crew .cr{display:flex;align-items:center;gap:3px;min-width:0;padding:2px 6px 2px 4px;border-radius:8px;border:1px solid var(--line);border-left:5px solid;background:var(--panel2);font-size:12px;line-height:1.2;white-space:nowrap}
+#crew .cr.now{background:var(--hl);border-color:var(--wheat);box-shadow:0 0 0 2px #e8b73066}
+#crew .cr .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto;max-width:5em}
+#crew .cr .ws{display:flex;gap:0;margin-left:auto;flex:none}
+#crew .cr .ws img{width:17px;height:17px;margin-left:-2px}
+#crew .cr .ws i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 1px;border:1px solid #0005}
+#crew .cr .ws .used{opacity:.22;filter:grayscale(1)}
+#crew .cr .n{font-weight:700;flex:none;margin-left:2px}
+#crew.one{grid-template-columns:1fr}
+.sp.taken{border:2px solid var(--pc,var(--line))}
+.sp.just{animation:spjust 1.6s ease-out both;z-index:2}
+@keyframes spjust{0%{box-shadow:0 0 0 0 var(--pc),0 0 0 0 var(--pc);transform:scale(1.04)}30%{box-shadow:0 0 0 4px var(--pc),0 0 14px 6px var(--pc);transform:scale(1.03)}100%{box-shadow:0 0 0 2px var(--pc),0 0 0 0 transparent;transform:scale(1)}}
+.sp.just .whoimg{animation:wdrop .45s ease-out both;animation-delay:var(--ad,0s)}
+@keyframes wdrop{0%{transform:translateY(-14px) scale(1.5);opacity:0}100%{transform:none;opacity:1}}
+#cardshow{position:absolute;z-index:30;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 18px 16px;border-radius:16px;background:var(--panel);border:3px solid var(--pc,var(--wheat));box-shadow:0 12px 50px #000a;pointer-events:none;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .2s}
+#cardshow.in{transform:translate(-50%,-50%) scale(1);opacity:1}
+#cardshow.out{transition:transform .5s ease-in,opacity .5s ease-in;opacity:.15}
+#cardshow h3{font-size:19px;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#cardshow .cost{font-size:13px;color:var(--soft)}
+.oline.got,#me.got{animation:got 1s ease-out}
+@keyframes got{0%{box-shadow:0 0 0 0 var(--pc)}40%{box-shadow:0 0 0 4px var(--pc)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.sp.just,.sp.just .whoimg,.oline.got,#me.got{animation:none}.sp.just{box-shadow:0 0 0 3px var(--pc)}#cardshow,#cardshow.out{transition:opacity .15s}}
 #ov{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:20}
 #ovbox{background:var(--panel);border-radius:14px;padding:12px 18px;max-width:calc(100% - 40px);max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px #0008;overflow:hidden}
 #ovbox h3{font-size:22px}
@@ -296,12 +323,12 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
     <span id="wfood" tabindex="0"></span>
     <span class="sp"></span>
     <button id="artBtn2" title="그림과 도형 중에서 골라 보기">도형으로</button>
-    <label style="font-size:13px">컴퓨터 <select id="speed"><option value="600">천천히</option><option value="250" selected>보통</option><option value="0">바로</option></select></label>
+    <label style="font-size:13px" title="컴퓨터가 두는 모습을 얼마나 천천히 보여 줄지">컴퓨터 차례 <select id="speed"><option value="normal" selected>보통</option><option value="fast">빠르게</option><option value="skip">건너뛰기</option></select></label>
     <button id="undoBtn">되돌리기</button>
     <button id="helpBtn">도움말</button>
     <button id="homeBtn">처음 화면</button>
   </header>
-  <aside id="boardCol" class="col"><h2 class="colh">일터 <small>일꾼을 보낼 곳</small></h2><div id="board"></div></aside>
+  <aside id="boardCol" class="col"><h2 class="colh">일터 <small>일꾼을 보낼 곳</small></h2><div id="crew" aria-label="남은 일꾼"></div><div id="board"></div></aside>
   <div id="mid">
     <div id="prompt"></div>
     <div id="mapbox">
@@ -317,6 +344,7 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
   </aside>
   <div id="ov" hidden><div id="ovbox" role="dialog" aria-modal="true"></div></div>
   <div id="pop" hidden role="tooltip"></div>
+  <div id="cardshow" hidden aria-live="polite"></div>
  </div>
 </div>
 
@@ -332,7 +360,7 @@ const SPACES = [
   {id:'fish',   name:'물고기 잡기', desc:'음식 1 + 개울 1장당 1'},
   {id:'market', name:'가축 시장', desc:'쌓인 가축 전부'},
   {id:'build',  name:'짓기',      desc:'목장(나무 2) 또는 방(나무 4·돌 1)'},
-  {id:'cards',  name:'카드 펼치기', desc:'카드 2장까지'},
+  {id:'cards',  name:'카드 내려놓기', desc:'카드 2장까지'},
   {id:'first',  name:'먼저 하기', desc:'다음 철 첫 차례 + 음식 1'},
   {id:'family', name:'식구 늘리기', desc:'빈 방에 일꾼 1명 (2년째부터)'},
   {id:'labor',  name:'날품팔이',  desc:'음식 2 (3명 이상일 때)', min:3},
@@ -345,7 +373,7 @@ const SPACE = Object.fromEntries(SPACES.map(s=>[s.id,s]));
 const CARDS = [
   {id:1, kind:'skill', name:'양치기', text:'겨울에 양이 새끼를 칠 때 1마리 더'},
   {id:2, kind:'skill', name:'울타리꾼', text:'짓기에서 목장을 나무 1개로, 한 번에 2개까지'},
-  {id:3, kind:'skill', name:'돼지치기', text:'펼칠 때 돼지 1마리. 시장에서 돼지 가져올 때 1마리 더'},
+  {id:3, kind:'skill', name:'돼지치기', text:'내려놓을 때 돼지 1마리. 시장에서 돼지 가져올 때 1마리 더'},
   {id:4, kind:'skill', name:'밭갈이꾼', text:'밭 갈기에서 2장을 밭으로'},
   {id:5, kind:'skill', name:'씨앗 장수', text:'씨 뿌리기에 가면 곡식 1개를 먼저 받음'},
   {id:6, kind:'skill', name:'추수꾼', text:'겨울 거두기 때 거둔 밭 2개마다 곡식 1개 더'},
@@ -356,20 +384,20 @@ const CARDS = [
   {id:11, kind:'skill', name:'어부', text:'물고기 잡기에서 음식 1개 더, 개울 3장 이상이면 또 1개'},
   {id:12, kind:'skill', name:'요리사', text:'겨울 먹이기 때 가축 잡을 때마다 음식 1개 더 (2마리까지)'},
   {id:13, kind:'skill', name:'사냥꾼', text:'숲 타일을 붙일 때마다 음식 2개', fogText:'숲을 가져올 때마다 음식 1개'},
-  {id:14, kind:'skill', name:'목수', text:'짓기 뒤에 도구 카드 1장도 펼칠 수 있음'},
+  {id:14, kind:'skill', name:'목수', text:'짓기 뒤에 도구 카드 1장도 내려놓을 수 있음'},
   {id:15, kind:'skill', name:'산파', text:'식구 늘리기에서 음식 2개, 그해 아기는 안 먹음'},
   {id:31, kind:'skill', name:'목동', text:'가축 시장에 가면 양 1마리 더'},
   {id:16, kind:'tool', name:'양털 가위', cost:{wood:1}, text:'겨울마다 양 2마리당 음식 1개'},
   {id:17, kind:'tool', name:'여물통', cost:{wood:2}, text:'목장마다 4마리까지'},
   {id:18, kind:'tool', name:'외양간', cost:{wood:3,stone:1}, pts:1, text:'땅 없이 가축 3마리 자리 (섞어도 됨)'},
-  {id:19, kind:'tool', name:'소 방울', cost:{wood:1}, text:'펼칠 때 소 1마리'},
+  {id:19, kind:'tool', name:'소 방울', cost:{wood:1}, text:'내려놓을 때 소 1마리'},
   {id:20, kind:'tool', name:'물레방아', cost:{wood:2,stone:2}, pts:1, text:'개울과 닿은 밭은 씨 뿌릴 때 곡식 1개 더'},
   {id:21, kind:'tool', name:'쟁기', cost:{wood:1,stone:1}, text:'돌밭도 밭으로 갈 수 있음'},
   {id:22, kind:'tool', name:'수로', cost:{stone:2}, text:'개울과 닿은 밭은 거둘 때 곡식 1개 더'},
   {id:23, kind:'tool', name:'허수아비', cost:{wood:1}, text:'끝날 때 밭 5개 이상 2점, 7개 이상 4점'},
   {id:24, kind:'tool', name:'도끼', cost:{wood:1,stone:1}, text:'나무하기 때 나무 1개 더'},
   {id:25, kind:'tool', name:'곡괭이', cost:{wood:1}, text:'돌밭 놓을 때 돌 1개, 돌 캐기 때 1개 더'},
-  {id:26, kind:'tool', name:'개척 마차', cost:{wood:3}, pts:1, text:'펼치자마자 타일 2장 뽑아 1장 붙임', fogText:'펼치자마자 내 땅 옆 1칸 가져옴'},
+  {id:26, kind:'tool', name:'개척 마차', cost:{wood:3}, pts:1, text:'내려놓자마자 타일 2장 뽑아 1장 붙임', fogText:'내려놓자마자 내 땅 옆 1칸 가져옴'},
   {id:27, kind:'tool', name:'화덕', cost:{stone:2}, text:'가축 잡으면 양2·돼지3·소4 음식, 곡식 1개 = 음식 2개'},
   {id:28, kind:'tool', name:'빵 가마', cost:{wood:1,stone:2}, pts:1, text:'겨울마다 한 번 곡식 1개 → 음식 4개'},
   {id:29, kind:'tool', name:'낚싯대', cost:{wood:1}, text:'개울 풀밭을 붙일 때마다 음식 2개'},
@@ -382,7 +410,7 @@ const CN = Object.fromEntries(CARDS.map(c=>[c.name,c.id]));
 const FX = {
   1:[['겨울 새끼 칠 때','{양} 양 +1 더','양이 새끼를 치고, 둘 자리가 있을 때']],
   2:[['짓기에 가면','목장 1개 = {나무} 나무 1','보통 나무 2 · 한 번에 2개까지 지어요']],
-  3:[['펼치면 바로','{돼지} 돼지 +1'],['가축 시장에 가면','{돼지} 돼지 +1 더','시장에 돼지가 있을 때만']],
+  3:[['내려놓으면 바로','{돼지} 돼지 +1'],['가축 시장에 가면','{돼지} 돼지 +1 더','시장에 돼지가 있을 때만']],
   4:[['밭 갈기에 가면','밭 2장 갈기','보통 1장']],
   5:[['씨 뿌리기에 가면','{곡식} 곡식 +1 먼저 받기','곡식이 없어도 씨 뿌리기에 갈 수 있어요']],
   6:[['겨울 거두기 때','거둔 밭 2개마다 {곡식} 곡식 +1']],
@@ -393,20 +421,20 @@ const FX = {
   11:[['물고기 잡기에 가면','{음식} 음식 +1 더','내 개울이 3장 이상이면 +2']],
   12:[['겨울에 가축을 잡으면','{음식} 음식 +1 더','한 겨울에 2마리까지']],
   13:[['숲을 얻을 때마다','{음식} 음식 +2']],
-  14:[['짓기를 하고 나면','도구 카드 1장 더 펼치기','도구 값은 내요']],
+  14:[['짓기를 하고 나면','도구 카드 1장 더 내려놓기','도구 값은 내요']],
   15:[['식구 늘리기에 가면','{음식} 음식 +2'],['그해 겨울','새 아기는 밥을 안 먹어요','보통 음식 1']],
   31:[['가축 시장에 가면','{양} 양 +1 더']],
   16:[['겨울마다','양 2마리마다 {음식} 음식 +1']],
   17:[['언제나','목장 1개에 가축 4마리','보통 3마리']],
   18:[['언제나','가축 자리 +3','땅이 없어도 돼요 · 종류를 섞어도 돼요']],
-  19:[['펼치면 바로','{소} 소 +1']],
+  19:[['내려놓으면 바로','{소} 소 +1']],
   20:[['씨 뿌릴 때','밭마다 {곡식} 곡식 +1 더','개울에 닿은 밭만']],
   21:[['언제나','돌밭도 밭으로 갈 수 있어요']],
   22:[['겨울 거두기 때','밭마다 {곡식} 곡식 +1 더','개울에 닿은 밭만']],
   23:[['게임 끝에','밭 5개 이상이면 {점수} +2점','7개 이상이면 +4점']],
   24:[['나무하기에 가면','{나무} 나무 +1 더']],
   25:[['돌밭을 얻을 때마다','{돌} 돌 +1'],['돌 캐기에 가면','{돌} 돌 +1 더']],
-  26:[['펼치면 바로','타일 2장 보고 1장 붙이기']],
+  26:[['내려놓으면 바로','타일 2장 보고 1장 붙이기']],
   27:[['가축을 잡으면','양 2 · 돼지 3 · 소 4 {음식} 음식','보통 1'],['곡식을 음식으로 바꾸면','{곡식} 곡식 1 = {음식} 음식 2','보통 1']],
   28:[['겨울마다 한 번','{곡식} 곡식 1 → {음식} 음식 4']],
   29:[['개울을 얻을 때마다','{음식} 음식 +2']],
@@ -417,7 +445,7 @@ const FOGFX = {
   7:[['철마다','땅을 2칸까지 사요','1칸째 {나무}나무 1이나 {음식}음식 1, 2칸째는 2개']],
   8:[['땅 넓히기로 숲·돌밭을 가져오면','옆 숲·돌밭 1칸 더 사기 = {나무} 나무 1','한 번 갈 때 1번, 내 땅에 붙은 칸']],
   13:[['숲을 얻을 때마다','{음식} 음식 +1']],
-  26:[['펼치면 바로','내 땅 옆 1칸 가져오기']],
+  26:[['내려놓으면 바로','내 땅 옆 1칸 가져오기']],
   32:[['언제나','안개가 한 칸 더 걷혀요','내 땅에서 2칸 떨어진 땅까지 보여요'],['게임 끝에','{점수} +1점']],
 };
 const fxPlain=s=>s.replace(/\{[^}]+\}\s?/g,'');
@@ -835,7 +863,7 @@ class Game {
     if(c.kind==='skill'){ if(p.skillsPlayed>0){p.food--; costTxt='음식 1';} else costTxt='공짜'; p.skillsPlayed++; }
     else { p.wood-=c.cost.wood||0; p.stone-=c.cost.stone||0; costTxt=[c.cost.wood?`나무 ${c.cost.wood}`:'',c.cost.stone?`돌 ${c.cost.stone}`:''].filter(Boolean).join('·'); }
     p.hand=p.hand.filter(x=>x!==id); p.played.push(id);
-    this.L(`${p.name}: 「${c.name}」 펼침 (${costTxt})`,pid);
+    this.L(`${p.name}: 「${c.name}」 내려놓음 (${costTxt})`,pid);
     if(c.name==='돼지치기') this.addAnimals(pid,{pig:1});
     if(c.name==='소 방울') this.addAnimals(pid,{cow:1});
     if(c.name==='개척 마차'&&this.o.fog){ this.front(()=>this.claimFlow(pid,{mode:'wagon'})); }
@@ -1139,28 +1167,74 @@ $('startBtn').onclick=()=>{
 function freshSeed(){ const v=parseInt($('seed').value,10); if(!isNaN(v)) return v; const a=new Uint32Array(1); try{crypto.getRandomValues(a);}catch(e){a[0]=Math.floor(Math.random()*4294967295);} return (a[0]%2000000000)+1; }
 function newGame(){
   cfg.seed=freshSeed();
-  answers=[]; g=new Game(cfg); g.start(); viewPid=null; lastHuman=null;
+  answers=[]; g=new Game(cfg); g.start(); viewPid=null; lastHuman=null; flash={}; gotFlash=null; endCardShow();
   $('setupView').hidden=true; $('game').hidden=false; document.documentElement.classList.add('playing'); fit();
   ui={mode:null,pay:'wood'}; closeOv(); after();
 }
-$('homeBtn').onclick=()=>{ clearTimeout(botTimer); g=null; closeOv(); hidePop(true); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); numNote(); };
+$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); g=null; closeOv(); hidePop(true); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); numNote(); };
 $('undoBtn').onclick=()=>{
   let i=answers.length-1; while(i>=0 && !answers[i].h) i--;
   if(i<0) return;
-  clearTimeout(botTimer);
+  clearTimeout(botTimer); endCardShow(); flash={}; gotFlash=null;
   const keep=answers.slice(0,i); answers=[]; g=new Game(cfg); g.start();
   keep.forEach(a=>{ answers.push(a); g.answer(a.a); });
   ui={mode:null,pay:'wood'}; render();
   if(g.pending && g.pending.type!=='end' && !g.players[g.pending.pid].human) after();
 };
-function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; g.answer(ans); after(); }
-function after(){
-  clearTimeout(botTimer); render();
+function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; const s=snap(); g.answer(ans); after(diff(s)); }
+// ---------- what just happened: workers placed, cards put down (so nobody's turn flies past unseen)
+// speed of computer turns: wait before each worker is placed, wait between smaller choices, how long a put-down card stays big
+const SPEEDS={normal:{place:900,step:220,card:1800},fast:{place:320,step:70,card:900},skip:{place:0,step:0,card:0}};
+const speed=()=>SPEEDS[$('speed').value]||SPEEDS.normal;
+try{ const sv=localStorage.getItem('farmSpeed'); if(sv&&SPEEDS[sv]) $('speed').value=sv; }catch(e){}
+$('speed').onchange=()=>{ try{localStorage.setItem('farmSpeed',$('speed').value);}catch(e){} if(!speed().card) endCardShow(); if(g) after(); };
+const FLASH_MS=1600; let flash={}, gotFlash=null, cardQ=[], cardBusy=false, cardTimers=[];
+function snap(){ return {occ:{...g.occupied}, played:g.players.map(p=>p.played.slice())}; }
+function diff(s){ const ev={places:[],cards:[]};
+  if(g.phase==='work') for(const id in g.occupied){ const v=g.occupied[id]; if(v!=null&&s.occ[id]!==v) ev.places.push({id,pid:v}); }
+  g.players.forEach((p,i)=>p.played.forEach(c=>{ if(!s.played[i].includes(c)) ev.cards.push({pid:i,id:c}); }));
+  return ev; }
+// a card is shown big when someone other than the one person at the computer puts it down
+const showCardsFor=pid=>!g.players[pid].human||g.players.filter(p=>p.human).length>1;
+function after(ev){
+  clearTimeout(botTimer);
+  if(ev){ const now=performance.now(); ev.places.forEach(e=>{ flash[e.id]={pid:e.pid,t0:now}; });
+    ev.cards.forEach(e=>{ if(showCardsFor(e.pid)) cardQ.push(e); }); }
+  render(); pumpCards();
   const P=g.pending; if(!P||P.type==='end') return;
   if(!g.players[P.pid].human){
-    const sp=+$('speed').value;
-    botTimer=setTimeout(()=>{ if(g&&g.pending===P) send(botAnswer(g)); }, sp);
+    const S=speed(); const d=P.type==='worker'?S.place:S.step;
+    const go=()=>{ if(!g||g.pending!==P) return; if(cardBusy){ botTimer=setTimeout(go,120); return; } send(botAnswer(g)); };
+    botTimer=setTimeout(go,d);
   }
+}
+function paidText(pid,c){ for(let i=g.log.length-1;i>=0;i--){ const l=g.log[i]; if(l.pid===pid&&l.text.includes(`「${c.name}」 내려놓음`)){ const m=l.text.match(/\(([^)]*)\)$/); return m?m[1]:''; } } return ''; }
+function endCardShow(){ cardTimers.forEach(clearTimeout); cardTimers=[]; cardQ=[]; cardBusy=false; const el=$('cardshow'); el.hidden=true; el.className=''; el.style.transform=''; }
+function pumpCards(){
+  if(cardBusy||!cardQ.length||!g) return; const S=speed(); if(!S.card){ cardQ=[]; return; }
+  const e=cardQ.shift(), p=g.players[e.pid], c=CARD[e.id], el=$('cardshow');
+  cardBusy=true; el.className=''; el.style.transform=''; el.style.setProperty('--pc',p.color);
+  const paid=paidText(e.pid,c);
+  el.innerHTML=`<h3><i class="dot" style="background:${p.color}"></i>${esc(p.name)}: 「${esc(c.name)}」 내려놓음</h3>${cardBig(c.id,'','','div')}<div class="cost">${c.kind==='skill'?'재주 카드':'도구 카드'}${paid?` · 낸 것: ${esc(paid)}`:''}</div>`;
+  el.hidden=false; void el.offsetWidth; el.classList.add('in');
+  cardTimers.push(setTimeout(()=>{ // fly into that player's spot on the right
+    const z=zoom(), st=$('stage').getBoundingClientRect();
+    const tgt=focusPid()===e.pid?$('me'):$('others').querySelector(`[data-view="${e.pid}"]`);
+    if(tgt){ const r=tgt.getBoundingClientRect(); const tx=((r.left+r.right)/2-st.left)/z, ty=((r.top+r.bottom)/2-st.top)/z;
+      const dx=tx-$('stage').offsetWidth/2, dy=ty-$('stage').offsetHeight/2;
+      el.classList.add('out'); el.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.12)`; }
+    else el.classList.add('out');
+    cardTimers.push(setTimeout(()=>{ el.hidden=true; el.className=''; el.style.transform=''; gotFlash={pid:e.pid,t0:performance.now()}; cardBusy=false; if(g) renderPlayers(); pumpCards(); },480));
+  },S.card));
+}
+function renderCrew(){
+  const el=$('crew'), P=g.pending, work=g.phase==='work';
+  el.classList.toggle('one',g.n===1);
+  el.innerHTML=g.players.map(p=>{ const left=work&&g.left[p.id]!=null?g.left[p.id]:p.workers;
+    const now=work&&P&&P.type!=='end'&&P.pid===p.id;
+    const one=u=>ART?`<img src="art/worker_${WCOL[p.id]}.png" alt=""${u?' class="used"':''}>`:`<i style="background:${p.color}"${u?' class="used"':''}></i>`;
+    const ws=Array.from({length:p.workers},(_,i)=>one(i>=left)).join('');
+    return `<div class="cr${now?' now':''}" style="border-left-color:${p.color}" title="${esc(p.name)}: 일꾼 ${p.workers}명 중 ${left}명 남음"><span class="nm">${esc(p.name)}</span><span class="ws">${ws}</span><span class="n">${left}명</span></div>`; }).join('');
 }
 
 // ---------- fit the stage to the window (design size about 1480 × 840, scaled)
@@ -1259,7 +1333,7 @@ const TOK={음식:'res_food',곡식:'res_grain',나무:'res_wood',돌:'res_stone
 const fxh=s=>esc(s).replace(/\{([^}]+)\}\s?/g,(m,k)=>ART&&TOK[k]?`<img class="ic" src="art/${TOK[k]}.png" alt="">`:'').replace(/\[([^\]]+)\]/g,(m,k)=>ART&&TOK[k]?`<img class="ic" src="art/${TOK[k]}.png" alt="${k}">`:k+' ');
 const cardSrc=id=>`art/card_${String(id).padStart(2,'0')}.png`;
 // one short line per card for the small tiles; the popup shows the rest
-const SHORT={1:'양 새끼 +1',2:'목장 = 나무 1',3:'돼지 +1 · 시장 돼지 +1',4:'밭 갈기 2장',5:'씨 뿌리기 때 곡식 +1',6:'거둔 밭 2개마다 곡식 +1',7:'철마다 땅 2칸까지 사기',8:'숲·돌밭 옆 1칸 더',9:'남의 땅 옆이면 음식 +1',10:'곡식 받기 때 음식 +1',11:'물고기 잡기 음식 +1',12:'가축 잡으면 음식 +1',13:'숲 얻으면 음식 +1',14:'짓고 나서 도구 1장',15:'식구 늘리기 음식 +2',31:'시장에서 양 +1',16:'겨울 양 2마리당 음식 1',17:'목장에 가축 4마리',18:'가축 자리 +3',19:'펼치면 소 +1',20:'개울 옆 밭 씨 +1',21:'돌밭도 밭으로',22:'개울 옆 밭 거두기 +1',23:'밭 5개 2점 · 7개 4점',24:'숲 얻으면 나무 +1',25:'돌밭 얻으면 돌 +1',26:'펼치면 땅 1칸',27:'잡거나 바꾸면 음식 더',28:'겨울 곡식 1 → 음식 4',29:'개울 얻으면 음식 +2',30:'겨울마다 음식 +1',32:'2칸 앞까지 보임 · 1점'};
+const SHORT={1:'양 새끼 +1',2:'목장 = 나무 1',3:'돼지 +1 · 시장 돼지 +1',4:'밭 갈기 2장',5:'씨 뿌리기 때 곡식 +1',6:'거둔 밭 2개마다 곡식 +1',7:'철마다 땅 2칸까지 사기',8:'숲·돌밭 옆 1칸 더',9:'남의 땅 옆이면 음식 +1',10:'곡식 받기 때 음식 +1',11:'물고기 잡기 음식 +1',12:'가축 잡으면 음식 +1',13:'숲 얻으면 음식 +1',14:'짓고 나서 도구 1장',15:'식구 늘리기 음식 +2',31:'시장에서 양 +1',16:'겨울 양 2마리당 음식 1',17:'목장에 가축 4마리',18:'가축 자리 +3',19:'내려놓으면 소 +1',20:'개울 옆 밭 씨 +1',21:'돌밭도 밭으로',22:'개울 옆 밭 거두기 +1',23:'밭 5개 2점 · 7개 4점',24:'숲 얻으면 나무 +1',25:'돌밭 얻으면 돌 +1',26:'내려놓으면 땅 1칸',27:'잡거나 바꾸면 음식 더',28:'겨울 곡식 1 → 음식 4',29:'개울 얻으면 음식 +2',30:'겨울마다 음식 +1',32:'2칸 앞까지 보임 · 1점'};
 function costHtml(c){ if(c.kind==='skill') return '재주'; const parts=[]; if(c.cost.wood) parts.push(`${ART?ic('res_wood'):'나무 '}${c.cost.wood}`); if(c.cost.stone) parts.push(`${ART?ic('res_stone'):'돌 '}${c.cost.stone}`); return '도구 · '+parts.join(' '); }
 function costPlain(c){ if(c.kind==='skill') return '재주 카드 · 첫 장은 공짜, 그다음은 음식 1개'; return '도구 카드 · '+[c.cost.wood?`나무 ${c.cost.wood}`:'',c.cost.stone?`돌 ${c.cost.stone}`:''].filter(Boolean).join(', '); }
 function fxRows(c){ return cardFx(c,{fog:1}).map(l=>`<span class="fx"><span class="when">${esc(l[0])}</span><span class="get">${fxh(l[1])}</span>${l[2]?`<span class="note">${fxh(l[2])}</span>`:''}</span>`).join(''); }
@@ -1276,7 +1350,8 @@ function renderPrompt(){
   const p=g.players[P.pid]; el.style.borderLeftColor=p.color;
   const nm=`<i class="dot" style="background:${p.color}"></i> ${esc(p.name)}`;
   const note=lastWinterNote();
-  if(!p.human){ el.innerHTML=`<h3>${nm}(컴퓨터) 차례예요…${note}</h3>`; return; }
+  if(!p.human){ const recent=g.log.filter(l=>!l.text.startsWith('──')).slice(-3);
+    el.innerHTML=`<h3>${nm}(컴퓨터) 차례예요…${note}</h3><div class="recent">${recent.map(l=>`<div style="border-left-color:${l.pid>=0?COLORS[l.pid]:'transparent'}">${esc(l.text)}</div>`).join('')}</div>`; return; }
   let h='';
   switch(P.type){
     case 'keep': h=`<h3>${nm}: 처음 카드 6장 남기기${note}</h3><p>가운데 창에서 재주 3장, 도구 3장을 골라요. 카드에 마우스를 올리면 크게 보여요.</p>`; break;
@@ -1297,7 +1372,7 @@ function renderPrompt(){
       if(ui.mode==='pasture') h=`<h3>${nm}: 목장 짓기${note}</h3><p>지도에서 목장으로 바꿀 풀밭을 누르세요 (나무 ${P.cost}).</p><div class="row"><button id="buildBack">뒤로</button></div>`;
       else h=`<h3>${nm}: 짓기${note}</h3><p>나무 ${p.wood}, 돌 ${p.stone}</p><div class="row">${P.canP?`<button id="bPas">목장 짓기 (나무 ${P.cost})</button>`:''}${P.canR?`<button id="bRoom">방 1칸 늘리기 (나무 4·돌 1)</button>`:''}${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-bskip>그만</button>'}</div>`;
       break; }
-    case 'cards': h=`<h3>${nm}: 카드 펼치기 <span class="hint">(${P.toolsOnly?'목수 덕에 도구 1장 더':`앞으로 ${P.max}장까지`})</span>${note}</h3><p>가운데 창에서 펼칠 카드를 누르세요.</p><div class="row"><button data-reopen>카드 창 다시 열기</button>${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-skip>그만 펼치기</button>'}</div>`; break;
+    case 'cards': h=`<h3>${nm}: 카드 내려놓기 <span class="hint">(${P.toolsOnly?'목수 덕에 도구 1장 더':`앞으로 ${P.max}장까지`})</span>${note}</h3><p>가운데 창에서 내려놓을 카드를 누르세요.</p><div class="row"><button data-reopen>카드 창 다시 열기</button>${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-skip>그만 내려놓기</button>'}</div>`; break;
     case 'feed': {
       const short=Math.max(0,P.need-p.food);
       h=`<h3>겨울 · ${nm}: 식구 먹이기${note}</h3><p>음식 <b>${P.need}</b>개가 필요해요. 가진 음식 <b>${p.food}</b>개${short?`, <b style="color:var(--accent)">${short}개 모자라요</b> (모자란 만큼 빚 카드)`:'로 충분해요'}.</p>
@@ -1336,9 +1411,9 @@ function renderOv(){
     ui.keep=ui.keep||[];
     const sk=ui.keep.filter(id=>CARD[id].kind==='skill').length, tl=ui.keep.length-sk;
     const grp=(kind,label,n)=>`<div class="cfgroup"><div class="lbl">${label} · ${n}/3장 골랐어요</div><div class="cfrow">${P.cards.filter(id=>CARD[id].kind===kind).map(id=>cardBig(id,`data-keep="${id}" aria-pressed="${ui.keep.includes(id)}"`,ui.keep.includes(id)?'on':'')).join('')}</div></div>`;
-    openOv('keep',`<h3><i class="dot" style="background:${g.players[P.pid].color}"></i> ${esc(g.players[P.pid].name)}: 재주 3장, 도구 3장 남기기</h3><div class="ovscroll">${grp('skill','재주 카드',sk)}${grp('tool','도구 카드',tl)}</div><div class="row"><button class="main" id="keepOk" ${sk===3&&tl===3?'':'disabled'}>이 6장 남기기</button><span class="hint">남긴 카드는 나중에 "카드 펼치기" 칸에서 펼쳐야 힘이 생겨요.</span></div>`); return; }
+    openOv('keep',`<h3><i class="dot" style="background:${g.players[P.pid].color}"></i> ${esc(g.players[P.pid].name)}: 재주 3장, 도구 3장 남기기</h3><div class="ovscroll">${grp('skill','재주 카드',sk)}${grp('tool','도구 카드',tl)}</div><div class="row"><button class="main" id="keepOk" ${sk===3&&tl===3?'':'disabled'}>이 6장 남기기</button><span class="hint">남긴 카드는 나중에 "카드 내려놓기" 칸에서 내려놓아야 힘이 생겨요.</span></div>`); return; }
   if(human&&P.type==='cards'&&!ui.ovClosed){
-    openOv('cards',`<h3>펼칠 카드 고르기 <span class="hint">(${P.toolsOnly?'목수 덕에 도구 1장 더':`앞으로 ${P.max}장까지`} · 재주는 첫 장 공짜, 그다음 음식 1 · 도구는 적힌 값)</span></h3><div class="ovscroll"><div class="cfrow">${P.options.map(id=>cardBig(id,`data-card="${id}"`)).join('')}</div></div><div class="row">${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-skip>그만 펼치기</button>'}<button data-hideov>창 닫고 지도 보기</button></div>`); return; }
+    openOv('cards',`<h3>내려놓을 카드 고르기 <span class="hint">(${P.toolsOnly?'목수 덕에 도구 1장 더':`앞으로 ${P.max}장까지`} · 재주는 첫 장 공짜, 그다음 음식 1 · 도구는 적힌 값)</span></h3><div class="ovscroll"><div class="cfrow">${P.options.map(id=>cardBig(id,`data-card="${id}"`)).join('')}</div></div><div class="row">${P.canBack?'<button data-back>다른 칸 고르기</button>':'<button data-skip>그만 내려놓기</button>'}<button data-hideov>창 닫고 지도 보기</button></div>`); return; }
   if(k==='keep'||k==='cards') closeOv();
 }
 $('ovbox').addEventListener('click',e=>{
@@ -1380,7 +1455,7 @@ function spaceView(s,pid){
     case 'fish': { const st=T('stream'); return [`{음식} 음식 +${1+st+(has('어부')?1+(st>=3?1:0):0)}`,'1개 + 내 개울 1칸마다 1개']; }
     case 'market': { const mk=g.market, t=ANI.filter(a=>mk[a]).map(a=>`{${ANI_NAME[a]}} ${mk[a]}`).join(' '); return [t?`가축 ${t}`:'지금 비어 있음','쌓인 가축을 모두 가져와요. 철마다 양이 1마리씩, 2년째부터 돼지, 3년째부터 소도 늘어요. 둘 자리(목장, 집 방)가 없으면 음식으로 바뀌어요.'];}
     case 'build': return [`목장 [나무]${has('울타리꾼')?1:2} · 방 [나무]4 [돌]1`,'목장은 내 풀밭에 지어요 (가축 3마리). 방을 늘려야 식구를 늘릴 수 있어요.'];
-    case 'cards': return ['카드 2장까지','손에 든 카드를 2장까지 펼쳐요.'];
+    case 'cards': return ['카드 2장까지','손에 든 카드를 2장까지 내려놓아요.'];
     case 'first': return ['첫 차례 · {음식} 음식 +1','다음 철에 내가 가장 먼저 땅을 사고 일꾼을 보내요. 아무도 안 오면 지금 첫 차례인 사람이 그대로 먼저 해요.'];
     case 'family': return ['일꾼 +1', (g.year<2?'2년째부터 열려요. ':'')+'빈 방이 있어야 해요. 새 식구는 다음 철부터 일하고, 겨울에 음식을 먹어요.'];
     case 'labor': return ['{음식} 음식 +2','3명 이상일 때 생기는 칸'];
@@ -1394,9 +1469,10 @@ function renderBoard(){
   const P=g.pending; const myTurn=P&&P.type==='worker'&&g.players[P.pid].human; const pid=focusPid();
   $('board').style.gridTemplateRows=`repeat(${Math.max(6,Math.ceil(g.spaces.length/2))},minmax(0,1fr))`;
   $('board').innerHTML=g.spaces.map(s=>{ const occ=g.phase==='work'?g.occupied[s.id]:null; const can=myTurn&&P.options.includes(s.id);
-    const [gain]=spaceView(s,pid); const cls=can?'can':occ!=null?'taken':myTurn?'no':'';
+    const [gain]=spaceView(s,pid); let cls=can?'can':occ!=null?'taken':myTurn?'no':''; let sty=occ!=null?`--pc:${COLORS[occ]};`:'';
+    const f=flash[s.id]; if(f){ const el=performance.now()-f.t0; if(el>=FLASH_MS||f.pid!==occ) delete flash[s.id]; else { cls+=' just'; sty+=`animation-delay:-${el|0}ms;--ad:-${el|0}ms;`; } }
     const who=occ!=null?(ART?`<img class="whoimg" src="art/worker_${WCOL[occ]}.png" alt="${esc(g.players[occ].name)} 일꾼">`:`<i class="who" style="background:${COLORS[occ]}"></i>`):'';
-    return `<button class="sp ${cls}" data-space="${s.id}" data-pop="space:${s.id}" aria-disabled="${!can}">${ART?`<img class="spi" src="art/space_${s.id}.png" alt="">`:'<span></span>'}<b>${s.name}</b><span class="sp-gain">${fxh(gain)}</span>${who}<span class="info" data-info aria-hidden="true">i</span></button>`; }).join('');
+    return `<button class="sp ${cls}" style="${sty}" data-space="${s.id}" data-pop="space:${s.id}" aria-disabled="${!can}">${ART?`<img class="spi" src="art/space_${s.id}.png" alt="">`:'<span></span>'}<b>${s.name}</b><span class="sp-gain">${fxh(gain)}</span>${who}<span class="info" data-info aria-hidden="true">i</span></button>`; }).join('');
   fitBoard();
 }
 // shrink the worker spaces a step at a time until every one fits its box (fonts differ between computers)
@@ -1415,7 +1491,7 @@ let popTimer=null, popEl=null;
 function popHtml(key){
   const [kind,id]=key.split(':');
   if(kind==='card'){ const c=CARD[+id]; const own=g&&g.players.find(p=>p.played.includes(c.id)||p.hand.includes(c.id));
-    const st=own?(own.played.includes(c.id)?`${esc(own.name)}: 펼친 카드 (지금 힘을 써요)`:`${esc(own.name)}: 손에 든 카드 (펼쳐야 힘이 생겨요)`):'';
+    const st=own?(own.played.includes(c.id)?`${esc(own.name)}: 내려놓은 카드 (지금 힘을 써요)`:`${esc(own.name)}: 손에 든 카드 (내려놓아야 힘이 생겨요)`):'';
     return `<div class="pcard">${cardBig(c.id,'','','div')}<div class="pside"><b>${esc(c.name)}</b><p>${esc(costPlain(c))}</p>${c.pts?`<p>게임 끝에 ${c.pts}점</p>`:''}<p>${st}</p></div></div>`; }
   if(kind==='space'){ const s=SPACE[id]; const pid=focusPid(); const [gain,note]=spaceView(s,pid); const occ=g.phase==='work'?g.occupied[id]:null;
     const P=g.pending; const can=P&&P.type==='worker'&&g.players[P.pid].human&&P.options.includes(id);
@@ -1460,12 +1536,14 @@ function renderPlayers(){
   const slots=[...p.played.map(id=>cardMini(id,false)),...p.hand.map(id=>cardMini(id,true))];
   while(slots.length<6) slots.push('<div class="mc empty">빈 자리</div>');
   $('me').style.borderTopColor=p.color;
+  const gotEl=gotFlash&&performance.now()-gotFlash.t0<1000?gotFlash:null; const gotIs=q=>!!(gotEl&&gotEl.pid===q), gotSty=q=>gotIs(q)?`--pc:${COLORS[q]};animation-delay:-${(performance.now()-gotEl.t0)|0}ms;`:'';
+  $('me').classList.toggle('got',!!(gotEl&&gotEl.pid===p.id)); $('me').style.setProperty('--pc',p.color); $('me').style.animationDelay=gotEl&&gotEl.pid===p.id?`-${(performance.now()-gotEl.t0)|0}ms`:'';
   $('me').innerHTML=`<div class="pl-h"><i class="dot" style="background:${p.color}"></i><span class="pl-name">${esc(p.name)}</span>${p.human?'':'<span class="hint">컴퓨터</span>'}${g.first===p.id?`<span class="badge">첫 차례</span>`:''}${viewPid!=null?'<button data-back style="min-height:26px;padding:0 8px;font-size:12px">내 것 보기</button>':''}<span class="pl-score">${ic('icon_score')}${sc.total}점</span></div>
     <div class="stats">${st('res_food',p.food,'음식')}${st('res_grain',p.grain,'곡식')}${st('res_wood',p.wood,'나무')}${st('res_stone',p.stone,'돌')}${st('worker_'+WCOL[p.id],left!=null?`${left}/${p.workers}`:p.workers,left!=null?'남은 일꾼':'일꾼')}${st('icon_room',p.rooms,'방')}${st('animal_sheep',p.animals.sheep,'양')}${st('animal_pig',p.animals.pig,'돼지')}${st('animal_cow',p.animals.cow,'소')}</div>
     <div class="pl-land">땅 <b>${g.land(p.id).length}</b> · 밭 <b>${g.fields(p.id).length}</b> · 목장 <b>${g.pastures(p.id).length}</b>${pend?` · 새 식구 ${pend}`:''}${p.debt?` · <span class="debt">빚 ${p.debt}장</span>`:''}</div>
-    <h4 class="sec">카드 <span>펼친 ${p.played.length}장 · 손에 ${p.hand.length}장 (점선)</span></h4><div class="mcs">${slots.join('')}</div>`;
+    <h4 class="sec">카드 <span>내려놓은 ${p.played.length}장 · 손에 ${p.hand.length}장 (점선)</span></h4><div class="mcs">${slots.join('')}</div>`;
   $('others').innerHTML=g.players.filter(q=>q.id!==f).map(q=>{ const s2=g.score(q.id);
-    return `<button class="oline" style="border-left-color:${q.color}" data-view="${q.id}"><span class="nm"><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}</span><span>점수 <b>${s2.total}</b></span><span>음식 <b>${q.food}</b>/${g.winterOutlook(q.id).need}</span><span>땅 <b>${g.land(q.id).length}</b></span>${q.debt?`<span style="color:var(--accent)">빚 <b>${q.debt}</b></span>`:''}<span class="more">보기</span></button>`; }).join('');
+    return `<button class="oline${gotIs(q.id)?' got':''}" style="border-left-color:${q.color};${gotSty(q.id)}" data-view="${q.id}"><span class="nm"><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}</span><span>점수 <b>${s2.total}</b></span><span>음식 <b>${q.food}</b>/${g.winterOutlook(q.id).need}</span><span>땅 <b>${g.land(q.id).length}</b></span>${q.debt?`<span style="color:var(--accent)">빚 <b>${q.debt}</b></span>`:''}<span class="more">보기</span></button>`; }).join('');
 }
 $('others').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b){ viewPid=+b.dataset.view; render(); } });
 $('me').addEventListener('click',e=>{ if(e.target.closest('[data-back]')){ viewPid=null; render(); } });
@@ -1504,7 +1582,7 @@ function lastWinterNote(){
   if(!g||g.phase!=='work'||g.season!==0||g.year<2) return '';
   return lastWinterLines().length?`<button class="wchip" data-pop="lastwinter">지난겨울 결과</button>`:''; }
 
-function render(){ if(!g) return; renderTop(); renderMap(); renderPrompt(); renderBoard(); renderPlayers(); renderLog(); renderOv(); if(popEl&&!document.body.contains(popEl)) hidePop(true); }
+function render(){ if(!g) return; renderTop(); renderMap(); renderPrompt(); renderCrew(); renderBoard(); renderPlayers(); renderLog(); renderOv(); if(popEl&&!document.body.contains(popEl)) hidePop(true); }
 
 // ---------- simulation (실험실)
 function emptyStats(){ const all={games:0,totals:[],winners:[],debtGames:0,debt:0,land:0,fields:0,animals:0,workers:0,unplaced:0,idle:0,left:0,far:0,green:0,greenForest:0,early:[],card:{}}; CARDS.forEach(c=>all.card[c.id]={dealt:0,kept:0,played:0,scorePlayed:0,wins:0}); return all; }
@@ -1532,8 +1610,8 @@ function showSim(st,n){
   const max=Math.max(...rows.map(r=>r.sc??0)), min=Math.min(...rows.filter(r=>r.sc!=null).map(r=>r.sc));
   $('simOut').innerHTML=`<h2 style="font-size:26px">컴퓨터끼리 ${st.games}판 (${n}명)</h2>
   <div class="figs"><div><b>${f(mean)}</b><span>평균 점수</span></div><div><b>${f(avg(st.winners))}</b><span>1등 평균 점수</span></div><div><b>${Math.round(st.debtGames/G*100)}%</b><span>빚을 진 사람 비율</span></div><div><b>${f(st.land/G)}</b><span>끝날 때 땅</span></div><div><b>${f(st.fields/G)}</b><span>밭 개수</span></div><div><b>${f(st.animals/G)}</b><span>가축 수</span></div><div><b>${f(st.workers/G)}</b><span>일꾼 수</span></div><div><b>${f(st.idle/st.games)}</b><span>갈 칸이 없던 일꾼 (한 판에)</span></div><div><b>${f(st.left/st.games)}</b><span>끝날 때 주인 없는 땅</span></div></div>
-  <p class="hint">컴퓨터는 단순한 셈으로 둬요. 사람이 두면 결과가 달라져요. 아래는 카드를 펼친 사람의 평균 점수 순서예요 (전체 평균 ${f(mean)}점).</p>
-  <div class="scroll"><table><thead><tr><th>카드</th><th>종류</th><th>펼친 사람 평균 점수</th><th style="width:30%"></th><th>이긴 비율</th><th>받으면 펼친 비율</th></tr></thead><tbody>
+  <p class="hint">컴퓨터는 단순한 셈으로 둬요. 사람이 두면 결과가 달라져요. 아래는 카드를 내려놓은 사람의 평균 점수 순서예요 (전체 평균 ${f(mean)}점).</p>
+  <div class="scroll"><table><thead><tr><th>카드</th><th>종류</th><th>내려놓은 사람 평균 점수</th><th style="width:30%"></th><th>이긴 비율</th><th>받으면 내려놓은 비율</th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td>${r.c.name}</td><td>${r.c.kind==='skill'?'재주':'도구'}</td><td>${r.sc==null?'-':f(r.sc)}</td><td><div class="bar" style="width:${r.sc==null?0:Math.max(3,(r.sc-min+0.5)/(max-min+0.5)*100)}%;background:${r.sc!=null&&r.sc>=mean?'var(--head)':'var(--wheat)'}"></div></td><td>${r.win==null?'-':Math.round(r.win*100)+'%'}</td><td>${Math.round(r.rate*100)}%</td></tr>`).join('')}
   </tbody></table></div>`;
 }
