@@ -262,14 +262,62 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
 #pop .legend img{width:20px;height:20px;vertical-align:-5px;margin-right:3px;border-radius:3px}
 .sw{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:3px;border:1px solid #0003}
 
-/* ---------- start screen: welcome and saved game */
-#topCards{grid-column:1/-1;display:grid;gap:14px}
-.welcome{border:3px solid var(--wheat);background:var(--hl)}
-.welcome h2,.savecard h2{font-size:24px}
-.welcome p,.savecard p{margin:6px 0}
-.welcome .row,.savecard .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.savecard{border-left:6px solid var(--head)}
-.savecard .who{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}
+/* ---------- title screen: village picture, hanging sign, wooden menu board */
+.tv{position:relative;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden;color:#3b2a14;color-scheme:light}
+.tv-bg{position:fixed;inset:0;background:linear-gradient(#bfe0f2 0,#f7e7b8 42%,#9fcb6b 43%,#6fa548 100%)}
+html.art .tv-bg{background:#9fcb6b url(art/title_bg.jpg) center 62%/cover no-repeat}
+.tv-corner{position:fixed;top:10px;right:12px;z-index:3;display:flex;gap:6px}
+.tv-corner button{min-height:32px;padding:2px 12px;font-size:13.5px;background:#fff8e6e6;color:#3b2a14;border:2px solid #5b3a1a;border-radius:8px;box-shadow:0 2px 0 #5b3a1a}
+.tv-corner button:hover{background:#fff}
+.tv-stack{position:relative;z-index:1;width:min(560px,94vw);display:flex;flex-direction:column;align-items:center;padding:clamp(6px,2.5vh,34px) 0 18px}
+.tv-sign{position:relative;width:min(100%,calc(30vh * 960 / 447));aspect-ratio:960/447;container-type:inline-size;background:url(art/title_sign.png) center/100% 100% no-repeat;filter:drop-shadow(0 6px 6px #0005)}
+.tv-signtxt{position:absolute;left:17%;right:6%;top:31%;bottom:15%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tv-sign h1{font-size:17cqw;line-height:1;color:#fff4d6;-webkit-text-stroke:.075em #3b1f0b;paint-order:stroke fill;text-shadow:0 .06em 0 #3b1f0b;letter-spacing:.02em}
+.tv-sign span{margin-top:3cqw;font-size:3.6cqw;font-weight:700;color:#fff4d6;text-shadow:0 1px 0 #3b1f0b,0 0 3px #3b1f0b}
+html:not(.art) .tv-sign{aspect-ratio:3.1/1;background:linear-gradient(#b07a43,#8a5a2c);border:5px solid #4a2c12;border-radius:12px;width:min(100%,calc(26vh * 3.1))}
+html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
+.tv-board{position:relative;width:100%;margin-top:clamp(8px,2vh,18px);padding:clamp(12px,2.2vh,20px) clamp(14px,3vw,24px);background:linear-gradient(#f8eed3,#efdfb5);border:4px solid #5b3a1a;border-radius:16px;box-shadow:0 6px 0 #4a2c12,0 10px 24px #0006}
+.tv-board h2{font-size:28px;text-align:center;color:#3b2a14}
+.tv-sub{margin:4px 0 0;text-align:center;font-size:14px;color:#5a4526}
+.tv-btns{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,12px)}
+.tv-btn{width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:clamp(6px,1.3vh,11px) 14px;background:linear-gradient(#c58a4f,#9c6430);color:#fff8e6;border:3px solid #4a2c12;border-radius:12px;box-shadow:0 4px 0 #4a2c12;transition:transform .08s,box-shadow .08s}
+.tv-btn span{font-family:Jua,"Noto Sans KR",sans-serif;font-size:clamp(22px,3.6vh,28px);line-height:1.15;text-shadow:0 2px 0 #4a2c12}
+.tv-btn small{font-size:13px;opacity:.95;line-height:1.3}
+.tv-btn.main{background:linear-gradient(#78a845,#4c7b26);border-color:#2a4a14;box-shadow:0 4px 0 #2a4a14}
+.tv-btn.main span{text-shadow:0 2px 0 #2a4a14}
+.tv-btn:hover:not(:disabled){filter:brightness(1.07);border-color:#4a2c12}
+.tv-btn.main:hover{border-color:#2a4a14}
+.tv-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #4a2c12}
+.tv-note{margin:0 0 12px;padding:8px 12px;font-size:14px;background:#fff7d6;border:2px dashed #b08a3a;border-radius:10px;color:#3b2a14}
+.tv-note.welcome{border:3px solid var(--wheat);border-style:solid}
+.tv-note.welcome b{font-family:Jua,sans-serif;font-weight:400;font-size:18px;margin-right:4px}
+.tv-link{min-height:26px;padding:0 4px;background:none;border:0;color:#6a4a1c;text-decoration:underline;font-size:13.5px}
+.tv-note .tv-link{display:inline;margin-left:4px}
+.tv-foot{display:flex;justify-content:center;gap:16px;margin-top:10px}
+.tv-row{display:flex;gap:10px;align-items:stretch;margin-top:12px}
+.tv-small{min-height:44px;padding:4px 18px;background:#fff8e6;color:#3b2a14;border:3px solid #5b3a1a;border-radius:12px;font-family:Jua,sans-serif;font-size:19px;box-shadow:0 3px 0 #5b3a1a}
+.tv-go{flex:1}
+.tv-board .numnote{text-align:center;color:#6a4a1c;margin:6px 0 0}
+.farmers{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(4px,1.2vw,12px);margin-top:10px}
+.fm{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fm-fig{position:relative;width:100%;height:clamp(110px,22vh,210px);min-height:0;padding:4px 2px 26px;background:none;border:3px solid transparent;border-radius:14px;display:flex;justify-content:center;align-items:flex-end;transition:transform .1s}
+.fm-fig::before{content:"";position:absolute;left:12%;right:12%;bottom:20px;height:16px;border-radius:50%;background:var(--pc);opacity:.55}
+.fm-fig img,.fm-fig .fm-shape{position:relative;max-width:100%;max-height:100%;height:100%;object-fit:contain;transition:filter .15s,opacity .15s}
+.fm-fig:hover{transform:translateY(-3px);border-color:#5b3a1a33;background:#ffffff40}
+.fm-tag{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;padding:1px 10px;border-radius:999px;font-weight:700;font-size:13.5px;color:#fff;background:var(--pc);border:2px solid #3b2a14}
+.s-b .fm-tag{background:#4b4f58}
+.s-b .fm-tag::before{content:"⚙ "}
+.s-e .fm-fig img,.s-e .fm-fig .fm-shape{filter:grayscale(1) brightness(1.15);opacity:.35}
+.s-e .fm-fig::before{opacity:.15}
+.s-e .fm-tag{background:#fff8e6;color:#7a6a50;border-style:dashed;border-color:#9a8a6a}
+.fm input{width:100%;text-align:center;padding:2px 4px;min-height:32px;border:2px solid var(--pc);border-radius:8px;background:#fffdf6;color:#3b2a14}
+.s-e input{visibility:hidden}
+.tv-how{max-height:calc(100vh - 30vh - 60px);overflow:auto}
+.tv-how ol{margin:8px 0 0;padding-left:22px;font-size:14px}
+.tv-how li{margin:3px 0}
+@media (prefers-reduced-motion:reduce){.tv-btn,.fm-fig{transition:none}}
+@media (max-width:520px){.tv-stack{padding-top:50px}.farmers{grid-template-columns:repeat(2,1fr)}.fm-fig{height:150px}}
+#labView .sethead button{background:#fff8e6;color:#3b2a14}
 
 /* ---------- results at the end */
 #ovbox[data-kind=end]{width:min(1080px,calc(100% - 40px))}
@@ -314,31 +362,35 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
 </head>
 <body>
 <div id="setupView">
-<div class="sethead"><h1>중세농장 시험판</h1><span>안개 걷힌 땅을 넓히고, 밭을 갈고, 겨울을 넘기는 <b id="yrsTxt">5</b>년</span><span class="sp"></span><button id="artBtn" aria-pressed="true">도형으로 보기</button></div>
-<div class="wrap" id="setup">
-  <div class="tabs" role="tablist">
-    <button role="tab" id="tabPlay" aria-selected="true">게임하기</button>
-    <button role="tab" id="tabLab" aria-selected="false">실험실</button>
-  </div>
-  <div id="panePlay" class="grid">
-    <div id="topCards" hidden>
-      <div class="card welcome" id="welcomeCard" hidden>
-        <h2>처음 오셨나요?</h2>
-        <p>컴퓨터 1명과 한 판 하면서, 첫 해 동안 할 일을 하나씩 짚어 드려요. 안내가 끝나면 그대로 이어서 끝까지 해요.</p>
-        <div class="row"><button class="main" id="tutStart1">안내 받으며 시작</button><button id="tutNo">괜찮아요, 바로 할게요</button></div>
+<div id="titleView" class="tv">
+  <div class="tv-bg" aria-hidden="true"></div>
+  <div class="tv-corner"><button id="labBtn" title="숫자를 바꿔 보거나 컴퓨터끼리 여러 판 돌려 보는 곳">실험실</button><button id="artBtn" aria-pressed="true">도형으로 보기</button></div>
+  <div class="tv-stack">
+    <div class="tv-sign"><div class="tv-signtxt"><h1>중세농장</h1><span>땅을 넓히고 밭을 갈며 겨울을 넘기는 <b id="yrsTxt">5</b>년</span></div></div>
+    <div class="tv-board" id="tMenu">
+      <div class="tv-note welcome" id="welcomeCard" hidden>
+        <b>처음 오셨나요?</b> 컴퓨터 1명과 한 판 하면서, 첫 해 동안 할 일을 하나씩 짚어 드려요.
+        <button class="tv-link" id="tutNo">괜찮아요, 바로 할게요</button>
       </div>
-      <div class="card savecard" id="saveCard" hidden></div>
+      <div class="tv-note" id="saveNote" hidden></div>
+      <div class="tv-btns">
+        <button class="tv-btn" id="resumeBtn" hidden><span>이어하기</span><small id="resumeSub"></small></button>
+        <button class="tv-btn" id="newBtn"><span>새 게임</span><small>누가 할지 고르고 시작해요</small></button>
+        <button class="tv-btn" id="tutStart1"><span>안내 받으며 시작</span><small>컴퓨터 1명과, 첫 해는 할 일을 짚어 줘요</small></button>
+      </div>
+      <div class="tv-foot"><button class="tv-link" id="howBtn">규칙 한눈에 보기</button><button class="tv-link" id="dropSave" hidden>하던 판 지우기</button></div>
     </div>
-    <div class="card">
-      <h2 style="font-size:26px">누가 하나요?</h2>
-      <p class="hint">한 화면에서 돌아가며 해요. 컴퓨터와 하려면 자리를 "컴퓨터"로 바꾸세요.</p>
-      <label>인원 <select id="pc"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-      <div id="seats"></div>
-      <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center"><button class="main" id="startBtn">게임 시작</button><button id="tutStart2" title="컴퓨터 1명과, 첫 해 동안 할 일을 짚어 주는 판">안내 받으며 시작</button></div>
-      <p class="numnote" id="numNote"></p>
+    <div class="tv-board" id="tSeats" hidden>
+      <h2>누가 하나요?</h2>
+      <p class="tv-sub">농부를 누를 때마다 <b>사람 → 컴퓨터 → 빈자리</b>로 바뀌어요. 한 화면에서 돌아가며 해요.</p>
+      <div class="farmers" id="farmers"></div>
+      <p class="tv-sub" id="seatSum"></p>
+      <p class="numnote" id="numNote" hidden></p>
+      <p class="numnote" id="seatWarn" hidden>새 게임을 시작하면 하던 판은 지워져요.</p>
+      <div class="tv-row"><button class="tv-small" id="seatBack">뒤로</button><button class="tv-btn tv-go main" id="startBtn"><span>게임 시작</span></button></div>
     </div>
-    <div class="card howto" id="howto">
-      <h2 style="font-size:26px">이렇게 해요</h2>
+    <div class="tv-board tv-how" id="howto" hidden>
+      <h2>이렇게 해요</h2>
       <ol>
         <li>처음에 받은 재주 4장, 도구 4장 중 3장씩 남겨요.</li>
         <li>지도는 처음부터 깔려 있고 안개에 덮여 있어요. 누구 땅이든 그 바로 옆(위·아래·왼쪽·오른쪽) 칸은 안개가 걷혀 모두에게 보여요. 땅은 내 땅 바로 옆 칸만 가져올 수 있어요. 다른 사람이 가진 땅도 모두에게 보여요.</li>
@@ -349,9 +401,14 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
         <li id="howBig"></li>
         <li>마지막 해 겨울이 끝나면 점수를 세요.</li>
       </ol>
+      <div class="tv-row"><button class="tv-small" id="howBack">뒤로</button></div>
     </div>
   </div>
-  <div id="paneLab" hidden>
+</div>
+<div id="labView" hidden>
+<div class="sethead"><h1>중세농장 실험실</h1><span>숫자를 바꿔 보고, 컴퓨터끼리 여러 판 돌려 봐요. 여기서 바꾼 숫자는 새 게임에도 쓰여요.</span><span class="sp"></span><button id="labBack">처음 화면으로</button></div>
+<div class="wrap" id="setup">
+  <div id="paneLab">
     <div class="grid">
       <div class="card">
         <h2 style="font-size:26px">규칙 묶음</h2>
@@ -372,6 +429,7 @@ html:not(.art) .cf.on{border-color:var(--wheat);box-shadow:0 0 0 3px var(--wheat
     </div>
     <div class="card" id="simOut" hidden style="margin-top:14px"></div>
   </div>
+</div>
 </div>
 </div>
 
@@ -1264,13 +1322,26 @@ const STORE='farmNums12';
 let g=null, cfg=null, answers=[], ui={mode:null,pay:'wood'}, botTimer=null, viewPid=null, lastHuman=null;
 
 // ---------- setup screen
-function seatsUI(){
-  const n=+$('pc').value; const old=[...document.querySelectorAll('.seat')].map(s=>({name:s.querySelector('input').value,bot:s.querySelector('select').value}));
-  $('seats').innerHTML=Array.from({length:n},(_,i)=>`<div class="seat"><i class="dot" style="background:${COLORS[i]}"></i>
-    <input aria-label="이름" value="${esc(old[i]?.name||PNAMES[i])}" maxlength="8" style="width:7em">
-    <select aria-label="사람 또는 컴퓨터"><option value="h">사람</option><option value="b" ${(old[i]?old[i].bot==='b':i>0&&n>1)?'selected':''}>컴퓨터</option></select></div>`).join('');
-}
-$('pc').onchange=seatsUI; seatsUI();
+// seats: four farmers side by side; seats fill from the left (red first) so colors in the game match the farmers here
+const SEAT_KEY='farmSeats', SEAT_T={h:'사람',b:'컴퓨터',e:'빈자리'};
+let seats=[{t:'h',name:PNAMES[0]},{t:'b',name:PNAMES[1]},{t:'e',name:PNAMES[2]},{t:'e',name:PNAMES[3]}];
+try{ const sv=JSON.parse(localStorage.getItem(SEAT_KEY)||'null'); if(Array.isArray(sv)&&sv.length===4&&sv.every(s=>s&&'hbe'.includes(s.t))&&sv[0].t!=='e') seats=sv.map((s,i)=>({t:s.t,name:String(s.name||PNAMES[i]).slice(0,8)})); }catch(e){}
+const saveSeats=()=>{ try{ localStorage.setItem(SEAT_KEY,JSON.stringify(seats)); }catch(e){} };
+const FIGSVG=c=>`<svg class="fm-shape shape-only" viewBox="0 0 60 100" aria-hidden="true"><circle cx="30" cy="20" r="14" fill="#f2c9a0" stroke="#3b200c" stroke-width="3"/><path d="M14 20a16 16 0 0 1 32 0z" fill="${c}" stroke="#3b200c" stroke-width="3"/><rect x="12" y="36" width="36" height="40" rx="10" fill="${c}" stroke="#3b200c" stroke-width="3"/><rect x="17" y="74" width="10" height="20" rx="3" fill="${c}" stroke="#3b200c" stroke-width="3"/><rect x="33" y="74" width="10" height="20" rx="3" fill="${c}" stroke="#3b200c" stroke-width="3"/></svg>`;
+function farmersUI(){
+  const next={h:'컴퓨터',b:'빈자리',e:'사람'};
+  $('farmers').innerHTML=seats.map((s,i)=>{ const nx=i===0&&s.t==='b'?'사람':next[s.t];
+    return `<div class="fm s-${s.t}" style="--pc:${COLORS[i]}"><button class="fm-fig" data-seat="${i}" aria-label="${PNAMES[i]} 자리: ${SEAT_T[s.t]}. 누르면 ${nx}로 바뀌어요"><img class="art-only" src="art/farmer_${['red','blue','green','yellow'][i]}.png" alt="">${FIGSVG(COLORS[i])}<span class="fm-tag">${SEAT_T[s.t]}</span></button>
+    <input aria-label="${PNAMES[i]} 자리 이름" data-name="${i}" value="${esc(s.name)}" maxlength="8"${s.t==='e'?' tabindex="-1" disabled':''}></div>`; }).join('');
+  const on=seats.filter(s=>s.t!=='e'), h=on.filter(s=>s.t==='h').length, b=on.length-h;
+  $('seatSum').innerHTML=on.length===1?(h?'<b>혼자</b> 해요. 점수를 얼마나 낼 수 있는지 겨뤄 봐요.':'<b>컴퓨터 혼자</b> 두는 걸 지켜봐요.')
+    :`<b>${on.length}명</b>이 해요${h&&b?`: 사람 ${h}, 컴퓨터 ${b}`:h?': 모두 사람':': 컴퓨터끼리 두는 걸 지켜봐요'}.`; }
+$('farmers').addEventListener('click',e=>{ const f=e.target.closest('[data-seat]'); if(!f) return; const i=+f.dataset.seat, cur=seats[i].t;
+  if(cur==='h') seats[i].t='b';
+  else if(cur==='b'){ if(i===0) seats[i].t='h'; else for(let j=i;j<4;j++) seats[j].t='e'; }
+  else { for(let j=1;j<i;j++) if(seats[j].t==='e') seats[j].t='b'; seats[i].t='h'; }
+  saveSeats(); farmersUI(); const nf=document.querySelector(`[data-seat="${i}"]`); nf&&nf.focus(); });
+$('farmers').addEventListener('input',e=>{ const n=e.target.dataset.name; if(n==null) return; seats[+n].name=e.target.value; saveSeats(); });
 let savedNums={}; try{savedNums=JSON.parse(localStorage.getItem(STORE)||'{}');}catch(e){}
 $('nums').innerHTML=NUMS.map(([k,l])=>`<label>${l}<input type="number" min="0" max="99" id="n_${k}" value="${savedNums[k]??DEFAULTS[k]}"></label>`).join('')+`<button id="resetNums" style="align-self:end">처음 값으로</button>`;
 $('resetNums').onclick=()=>{ NUMS.forEach(([k])=>$('n_'+k).value=DEFAULTS[k]); readSettings(); presetUI(); };
@@ -1290,15 +1361,19 @@ function winterText(s){ const f=s.foodPerWorker, c=s.coldYear>0&&s.coldFood>0;
   return `가을이 끝나면 겨울: 밭의 곡식을 거두고, 일꾼 1명당 음식 ${f}개를 내요.${c?` ${s.coldYear}년째부터는 겨울이 길고 추워져 1명당 ${f+s.coldFood}개를 내요.`:''} 모자라면 빚 카드(-${s.debtPoints}점). 화면 맨 위에 겨울까지 남은 철과 낼 음식이 늘 보여요.`; }
 function storeText(s){ return s.storeBase>0?`곳간: 겨울을 넘길 때 곡식·나무·돌은 모두 합쳐 곳간 칸 수(처음 ${s.storeBase}칸)만큼만 남아요. 넘치면 가장 많은 것부터 버려요. 짓기 칸에서 곳간 1채(나무 ${s.storeCost})를 지으면 ${s.storeAdd}칸 늘어요. 겨울에 곡식은 먹일 만큼만 음식으로 바꿀 수 있어요.`:''; }
 function bigText(s){ return s.bigBuild?`${s.bigYear}년째부터 "큰 공사" 칸이 열려요. 돌집(돌 ${s.houseStone}, ${s.housePts}점), 방앗간(나무 ${s.millWood}, 1점 + 게임 끝에 곳간 곡식 3개마다 1점, 4점까지)은 한 번씩, 성당 보태기(곡식·나무·돌 아무거나 5개, 2점)는 여러 번 할 수 있어요.`:''; }
-function showTab(lab){ $('panePlay').hidden=lab; $('paneLab').hidden=!lab; $('tabPlay').setAttribute('aria-selected',String(!lab)); $('tabLab').setAttribute('aria-selected',String(lab)); if(!lab) numNote(); }
-$('tabPlay').onclick=()=>showTab(false); $('tabLab').onclick=()=>showTab(true);
+function showLab(lab){ $('titleView').hidden=lab; $('labView').hidden=!lab; if(lab) $('labBack').focus(); else { numNote(); tvPage('menu'); } scrollTo(0,0); }
+$('labBtn').onclick=()=>showLab(true); $('labBack').onclick=()=>showLab(false);
+function tvPage(n,quiet){ ['tMenu','tSeats','howto'].forEach(id=>$(id).hidden=id!==({menu:'tMenu',seats:'tSeats',how:'howto'})[n]);
+  if(n==='seats'){ farmersUI(); numNote(); } if(quiet) return; const f=n==='menu'?document.querySelector('#tMenu .tv-btn.main'):n==='seats'?$('startBtn'):$('howBack'); f&&f.focus({preventScroll:true}); }
+$('newBtn').onclick=()=>tvPage('seats'); $('seatBack').onclick=()=>tvPage('menu'); $('howBtn').onclick=()=>tvPage('how'); $('howBack').onclick=()=>tvPage('menu');
+addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('setupView').hidden&&!$('titleView').hidden&&$('tMenu').hidden) tvPage('menu'); });
 function numNote(){ const s=readSettings(); const changed=NUMS.filter(([k])=>s[k]!==DEFAULTS[k]).map(([,l])=>l.replace(/ \(.*\)$/,''));
   const seed=$('seed').value.trim();
   let t=changed.length?`실험실에서 바꾼 숫자 ${changed.length}개로 해요: ${changed.join(', ')}.`:'기본 숫자로 해요.';
   if(seed) t+=` 판 번호 ${seed}번으로 섞어요.`;
-  $('numNote').textContent=t+' 바꾸려면 실험실 탭에서요.'; $('howLand').textContent=landText(s); $('howWinter').textContent=winterText(s); [['howStore',storeText(s)],['howBig',bigText(s)]].forEach(([id,t])=>{ $(id).textContent=t; $(id).hidden=!t; }); $('yrsTxt').textContent=s.years; }
+  $('numNote').textContent=t+' 바꾸려면 오른쪽 위 실험실에서요.'; $('numNote').hidden=!changed.length&&!seed; $('howLand').textContent=landText(s); $('howWinter').textContent=winterText(s); [['howStore',storeText(s)],['howBig',bigText(s)]].forEach(([id,t])=>{ $(id).textContent=t; $(id).hidden=!t; }); $('yrsTxt').textContent=s.years; }
 numNote(); presetUI();
-function readPlayers(){ return [...document.querySelectorAll('.seat')].map((s,i)=>({name:s.querySelector('input').value.trim()||PNAMES[i],human:s.querySelector('select').value==='h'})); }
+function readPlayers(){ return seats.filter(s=>s.t!=='e').map((s,i)=>({name:String(s.name||'').trim()||PNAMES[i],human:s.t==='h'})); }
 
 $('startBtn').onclick=()=>{
   cfg={players:readPlayers(),settings:readSettings()};
@@ -1314,7 +1389,7 @@ function enterGame(){
   $('setupView').hidden=true; $('game').hidden=false; document.documentElement.classList.add('playing'); fit();
   ui={mode:null,pay:'wood'}; closeOv(); after();
 }
-$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); if(g&&!g.over) saveNow(); g=null; closeOv(); hidePop(true); tutHide(); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); numNote(); topCardsUI(); };
+$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); if(g&&!g.over) saveNow(); g=null; closeOv(); hidePop(true); tutHide(); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); topCardsUI(); showLab(false); };
 $('undoBtn').onclick=()=>{
   let i=answers.length-1; while(i>=0 && !answers[i].h) i--;
   if(i<0) return;
@@ -1647,30 +1722,31 @@ const TUT_FLAG='farmGuide';
 function tutFlag(){ try{ return localStorage.getItem(TUT_FLAG)||''; }catch(e){ return 'x'; } }
 function setTutFlag(v){ try{ localStorage.setItem(TUT_FLAG,v); }catch(e){} }
 function topCardsUI(){
-  const s=readSave(), sc=$('saveCard');
-  if(s){ const ok=s.v===ENGINE_VER, d=new Date(s.at||0), two=n=>String(n).padStart(2,'0');
+  const s=readSave(), ok=!!s&&s.v===ENGINE_VER, note=$('saveNote');
+  $('resumeBtn').hidden=!ok; $('dropSave').hidden=!s; $('seatWarn').hidden=!ok;
+  if(ok){ const d=new Date(s.at||0), two=n=>String(n).padStart(2,'0');
     const when=`${d.getMonth()+1}월 ${d.getDate()}일 ${two(d.getHours())}:${two(d.getMinutes())}`;
     const where=`${s.y||1}년째 ${['봄','여름','가을','겨울'][s.s|0]||''}`;
-    const who=s.cfg.players.map((p,i)=>`<span><i class="dot" style="background:${COLORS[i]}"></i> ${esc(p.name||PNAMES[i])}${p.human||(p.name||'').includes('컴퓨터')?'':' (컴퓨터)'}</span>`).join('');
-    sc.innerHTML=ok?`<h2>하던 판이 있어요 · ${where}</h2><p class="who">${who}</p><p class="hint">${when}에 마지막으로 둔 판이에요. 새 게임을 시작하면 이 판은 지워져요.</p><div class="row"><button class="main" id="resumeBtn">이어하기</button><button id="dropSave">이 판 지우기</button></div>`
-      :`<h2>예전에 하던 판이 남아 있어요</h2><p>그사이 게임 규칙이 바뀌어서 이어할 수 없어요. 새 판으로 시작해 주세요.</p><div class="row"><button id="dropSave">지우기</button></div>`;
-    sc.hidden=false; }
-  else sc.hidden=true;
-  $('welcomeCard').hidden=tutFlag()!=='';
-  $('topCards').hidden=sc.hidden&&$('welcomeCard').hidden;
+    const who=s.cfg.players.map((p,i)=>`${p.name||PNAMES[i]}${p.human||(p.name||'').includes('컴퓨터')?'':'(컴퓨터)'}`).join(', ');
+    $('resumeSub').textContent=`${where} · ${who} · ${when}에 둔 판`; }
+  note.hidden=!(s&&!ok); if(s&&!ok) note.innerHTML='<b>예전에 하던 판이 남아 있어요.</b> 그사이 게임 규칙이 바뀌어서 이어할 수 없어요. 새 게임으로 시작해 주세요.';
+  $('dropSave').textContent=ok?'하던 판 지우기':'예전 판 지우기';
+  const welcome=tutFlag()==='' && !ok; $('welcomeCard').hidden=!welcome;
+  const main=ok?'resumeBtn':welcome?'tutStart1':'newBtn';
+  ['resumeBtn','newBtn','tutStart1'].forEach(id=>$(id).classList.toggle('main',id===main));
+  // the highlighted button goes first
+  const box=document.querySelector('#tMenu .tv-btns'); [main,...['resumeBtn','newBtn','tutStart1'].filter(x=>x!==main)].forEach(id=>box.append($(id)));
 }
-$('topCards').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-  if(b.id==='resumeBtn') resumeGame();
-  else if(b.id==='dropSave'){ clearSave(); topCardsUI(); }
-  else if(b.id==='tutStart1') startGuided();
-  else if(b.id==='tutNo'){ setTutFlag('skip'); topCardsUI(); } });
-$('tutStart2').onclick=()=>startGuided();
+$('resumeBtn').onclick=()=>resumeGame();
+$('dropSave').onclick=()=>{ clearSave(); topCardsUI(); tvPage('menu'); };
+$('tutStart1').onclick=()=>startGuided();
+$('tutNo').onclick=()=>{ setTutFlag('skip'); topCardsUI(); tvPage('menu'); };
 function resumeGame(){
   const s=readSave(); if(!s||s.v!==ENGINE_VER){ topCardsUI(); return; }
   try{ cfg=s.cfg; answers=[]; g=new Game(cfg); g.start();
     for(const a of s.answers){ if(!g.pending||g.pending.type==='end') throw new Error('save runs past the game'); answers.push(a); g.answer(a.a); }
     if(!g.pending||g.over) throw new Error('save already over');
-  }catch(e){ g=null; clearSave(); topCardsUI(); $('saveCard').innerHTML='<h2>하던 판을 열지 못했어요</h2><p>저장된 판이 망가져서 이어할 수 없어요. 새 판으로 시작해 주세요.</p>'; $('saveCard').hidden=false; $('topCards').hidden=false; return; }
+  }catch(e){ g=null; clearSave(); topCardsUI(); $('saveNote').innerHTML='<b>하던 판을 열지 못했어요.</b> 저장된 판이 망가져서 이어할 수 없어요. 새 게임으로 시작해 주세요.'; $('saveNote').hidden=false; tvPage('menu'); return; }
   tut={on:false,seen:{},from:1,cur:null,...(s.tut||{})}; tut.cur=null;
   enterGame();
 }
@@ -1746,7 +1822,7 @@ function placeTut(target,order){
 $('tut').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
   if('tutoff' in b.dataset){ tutSet(false); setTutFlag('done'); tutUpdate(); saveNow(); return; }
   if('tutok' in b.dataset){ const s=TUT.find(x=>x.id===tut.cur); if(s&&s.fin){ tutSet(false); setTutFlag('done'); } tut.cur=null; tutUpdate(); saveNow(); } });
-topCardsUI();
+topCardsUI(); tvPage('menu',1);
 function openLog(){
   openOv('log',`<h3>기록 <span class="hint">판 번호 ${g.seed}</span></h3><div id="ovlog">${g.log.map(l=>l.text.startsWith('──')?`<div class="hd">${esc(l.text.replace(/─/g,'').trim())}</div>`:`<div style="border-left-color:${l.pid>=0?COLORS[l.pid]:'transparent'}">${esc(l.text)}</div>`).join('')}</div><div class="row"><button class="main" data-closeov>닫기</button></div>`);
   const el=$('ovlog'); el.scrollTop=el.scrollHeight; }
