@@ -202,6 +202,38 @@ html:not(.art) .mc{grid-template-columns:0 minmax(0,1fr);column-gap:0}
 #cardshow .cost{font-size:13px;color:var(--soft)}
 .oline.got,#me.got{animation:got 1s ease-out}
 @keyframes got{0%{box-shadow:0 0 0 0 var(--pc)}40%{box-shadow:0 0 0 4px var(--pc)}100%{box-shadow:0 0 0 0 transparent}}
+/* motion layer: walking workers, flying resources, land flips, debt stamp, season banner (only for the eye, never takes clicks) */
+#fx{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}
+#fx .fx{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity}
+#fx .fly img{width:30px;height:30px;display:block;filter:drop-shadow(0 2px 2px #0007)}
+#fx .fly i,#fx .chip i{display:block;width:20px;height:20px;border-radius:50%;border:2px solid #0006}
+#fx .walker img{width:34px;height:34px;display:block;filter:drop-shadow(0 4px 3px #0006)}
+#fx .walker i{display:block;width:22px;height:22px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 6px #0007}
+#fx .chip{display:flex;align-items:center;gap:2px;font:700 16px/1 "Jua","Noto Sans KR",sans-serif;padding:3px 7px 3px 4px;border-radius:999px;background:#fffbe8;color:#2f6b1f;border:2px solid #5d9b3c;box-shadow:0 3px 8px #0005;white-space:nowrap}
+#fx .chip.minus{color:#9b2a1e;border-color:#c0503e}
+#fx .chip img{width:20px;height:20px}
+#fx .flip{perspective:400px}
+#fx .flip>div{position:absolute;inset:0}
+#fx .flip img,#fx .flip svg,#fx .fog img{width:100%;height:100%;display:block}
+#fx .flip .card{transform-style:preserve-3d}
+#fx .flip .card>div{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#fx .flip .card .b{transform:rotateY(180deg)}
+#fx .fogsq{display:block;width:100%;height:100%;border-radius:5px;background:#6f736a}
+#fx .ring{border-radius:8px;border:4px solid var(--pc);box-shadow:0 0 14px 4px var(--pc)}
+#fx .banner{display:flex;align-items:center;gap:12px;padding:10px 40px;border-radius:14px;font:36px/1.1 "Jua","Noto Sans KR",sans-serif;color:#2a2000;background:linear-gradient(#fff6d6,#f2d98a);border:4px solid #8a5a22;box-shadow:0 10px 30px #0008;white-space:nowrap}
+#fx .banner img{width:58px;height:58px}
+#fx .banner small{font-size:18px;color:#6b4a12;margin-left:4px}
+#fx .banner.s0{background:linear-gradient(#f0ffe2,#b9e08f);border-color:#4f8a2b}
+#fx .banner.s1{background:linear-gradient(#fffbe0,#f6d860);border-color:#b88a12}
+#fx .banner.s2{background:linear-gradient(#fff0dc,#f0a65a);border-color:#a3521b}
+#fx .banner.s3{background:linear-gradient(#f2fbff,#a9d6f2);border-color:#3b78a8;color:#12304a}
+#fx .stamp{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 22px 10px;border-radius:14px;border:6px double #b3261e;color:#b3261e;background:#fff8eecc;font:40px/1.05 "Jua","Noto Sans KR",sans-serif;box-shadow:0 8px 24px #0006}
+#fx .stamp img{width:64px;height:64px}
+#fx .stamp small{font-size:17px;color:#5a1a10;display:flex;align-items:center;gap:5px}
+#fx .stamp small i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.st.bump,.oline.bump{animation:bump .45s ease-out}
+@keyframes bump{30%{transform:scale(1.12);background:var(--hl)}}
+.sp.just.walkin{transform:none}
 @media (prefers-reduced-motion:reduce){.sp.just,.sp.just .whoimg,.oline.got,#me.got{animation:none}.sp.just{box-shadow:0 0 0 3px var(--pc)}#cardshow,#cardshow.out{transition:opacity .15s}}
 #ov{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:20}
 #ovbox{background:var(--panel);border-radius:14px;padding:12px 18px;max-width:calc(100% - 40px);max-height:calc(100% - 24px);display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 40px #0008;overflow:hidden}
@@ -442,7 +474,7 @@ html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
     <span id="wfood" tabindex="0"></span>
     <span class="sp"></span>
     <button id="artBtn2" title="그림과 도형 중에서 골라 보기">도형으로</button>
-    <label style="font-size:13px" title="컴퓨터가 두는 모습을 얼마나 천천히 보여 줄지">컴퓨터 차례 <select id="speed"><option value="normal" selected>보통</option><option value="fast">빠르게</option><option value="skip">건너뛰기</option></select></label>
+    <label style="font-size:13px" title="컴퓨터 차례와 움직임(일꾼 걷기, 자원 날아가기 등)을 얼마나 천천히 보여 줄지. 건너뛰기를 고르면 움직임 없이 바로 바뀌어요.">속도 <select id="speed"><option value="normal" selected>보통</option><option value="fast">빠르게</option><option value="skip">건너뛰기</option></select></label>
     <button id="undoBtn">되돌리기</button>
     <button id="helpBtn">도움말</button>
     <button id="homeBtn">처음 화면</button>
@@ -464,6 +496,7 @@ html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
   <div id="ov" hidden><div id="ovbox" role="dialog" aria-modal="true"></div></div>
   <div id="pop" hidden role="tooltip"></div>
   <div id="cardshow" hidden aria-live="polite"></div>
+  <div id="fx" aria-hidden="true"></div>
   <div id="tut" hidden role="dialog" aria-live="polite" aria-label="안내"></div>
  </div>
 </div>
@@ -1385,28 +1418,28 @@ function newGame(){
   answers=[]; g=new Game(cfg); g.start(); tutReset(); enterGame(); saveNow();
 }
 function enterGame(){
-  viewPid=null; lastHuman=null; flash={}; gotFlash=null; endCardShow();
+  viewPid=null; lastHuman=null; flash={}; gotFlash=null; endCardShow(); fxClear();
   $('setupView').hidden=true; $('game').hidden=false; document.documentElement.classList.add('playing'); fit();
   ui={mode:null,pay:'wood'}; closeOv(); after();
 }
-$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); if(g&&!g.over) saveNow(); g=null; closeOv(); hidePop(true); tutHide(); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); topCardsUI(); showLab(false); };
+$('homeBtn').onclick=()=>{ clearTimeout(botTimer); endCardShow(); fxClear(); if(g&&!g.over) saveNow(); g=null; closeOv(); hidePop(true); tutHide(); $('game').hidden=true; $('setupView').hidden=false; document.documentElement.classList.remove('playing'); topCardsUI(); showLab(false); };
 $('undoBtn').onclick=()=>{
   let i=answers.length-1; while(i>=0 && !answers[i].h) i--;
   if(i<0) return;
-  clearTimeout(botTimer); endCardShow(); flash={}; gotFlash=null;
+  clearTimeout(botTimer); endCardShow(); fxClear(); flash={}; gotFlash=null;
   const keep=answers.slice(0,i); answers=[]; g=new Game(cfg); g.start();
   keep.forEach(a=>{ answers.push(a); g.answer(a.a); });
   ui={mode:null,pay:'wood'}; render(); saveNow();
   if(g.pending && g.pending.type!=='end' && !g.players[g.pending.pid].human) after();
 };
-function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; const s=snap(); g.answer(ans); saveNow(); after(diff(s)); }
+function send(ans){ if(!g.pending) return; viewPid=null; hidePop(true); const human=g.players[g.pending.pid]?.human; answers.push({a:ans,h:human}); ui={mode:null,pay:ui.pay}; const s=snap(), fs=mf()?fxSnap():null; g.answer(ans); saveNow(); const ev=diff(s); ev.fx=fs; after(ev); }
 // ---------- what just happened: workers placed, cards put down (so nobody's turn flies past unseen)
 // speed of computer turns: wait before each worker is placed, wait between smaller choices, how long a put-down card stays big
 const SPEEDS={normal:{place:900,step:220,card:1800},fast:{place:320,step:70,card:900},skip:{place:0,step:0,card:0}};
 const speed=()=>SPEEDS[$('speed').value]||SPEEDS.normal;
 try{ const sv=localStorage.getItem('farmSpeed'); if(sv&&SPEEDS[sv]) $('speed').value=sv; }catch(e){}
-$('speed').onchange=()=>{ try{localStorage.setItem('farmSpeed',$('speed').value);}catch(e){} if(!speed().card) endCardShow(); if(g) after(); };
-const FLASH_MS=1600; let flash={}, gotFlash=null, cardQ=[], cardBusy=false, cardTimers=[];
+$('speed').onchange=()=>{ try{localStorage.setItem('farmSpeed',$('speed').value);}catch(e){} if(!speed().card) endCardShow(); if(!mf()) fxClear(); if(g) after(); };
+const FLASH_MS=1600; let flash={}, gotFlash=null, cardQ=[], cardBusy=false, cardTimers=[], cardHold=0, cardHoldT=null;
 function snap(){ return {occ:{...g.occupied}, played:g.players.map(p=>p.played.slice())}; }
 function diff(s){ const ev={places:[],cards:[]};
   if(g.phase==='work') for(const id in g.occupied){ const v=g.occupied[id]; if(v!=null&&s.occ[id]!==v) ev.places.push({id,pid:v}); }
@@ -1416,14 +1449,14 @@ function diff(s){ const ev={places:[],cards:[]};
 const showCardsFor=pid=>!g.players[pid].human||g.players.filter(p=>p.human).length>1;
 function after(ev){
   clearTimeout(botTimer);
-  if(ev){ const now=performance.now(); ev.places.forEach(e=>{ flash[e.id]={pid:e.pid,t0:now}; });
+  if(ev){ const now=performance.now(), wd=ev.fx&&ev.places.length?walkMs()*.92:0; ev.places.forEach(e=>{ flash[e.id]={pid:e.pid,t0:now+wd}; }); if(wd) cardHold=now+wd;
     ev.cards.forEach(e=>{ if(showCardsFor(e.pid)) cardQ.push(e); }); }
-  render(); pumpCards();
+  render(); if(ev&&ev.fx) fxPlay(ev); pumpCards();
   const P=g.pending; if(P&&P.type==='end'&&!g.endShown){ g.endShown=true; clearSave(); noteBest(); const gg=g; setTimeout(()=>{ if(g===gg&&$('ov').hidden) openEnd(); },900); }
   if(!P||P.type==='end') return;
   if(!g.players[P.pid].human){
     const S=speed(); const d=P.type==='worker'?S.place:S.step;
-    const go=()=>{ if(!g||g.pending!==P) return; if(cardBusy){ botTimer=setTimeout(go,120); return; } send(botAnswer(g)); };
+    const go=()=>{ if(!g||g.pending!==P) return; if(cardBusy||performance.now()<fxUntil){ botTimer=setTimeout(go,Math.max(60,Math.min(400,fxUntil-performance.now()))); return; } send(botAnswer(g)); };
     botTimer=setTimeout(go,d);
   }
 }
@@ -1431,6 +1464,7 @@ function paidText(pid,c){ for(let i=g.log.length-1;i>=0;i--){ const l=g.log[i]; 
 function endCardShow(){ cardTimers.forEach(clearTimeout); cardTimers=[]; cardQ=[]; cardBusy=false; const el=$('cardshow'); el.hidden=true; el.className=''; el.style.transform=''; }
 function pumpCards(){
   if(cardBusy||!cardQ.length||!g) return; const S=speed(); if(!S.card){ cardQ=[]; return; }
+  const hold=cardHold-performance.now(); if(hold>0){ clearTimeout(cardHoldT); cardHoldT=setTimeout(pumpCards,hold); return; }
   const e=cardQ.shift(), p=g.players[e.pid], c=CARD[e.id], el=$('cardshow');
   cardBusy=true; el.className=''; el.style.transform=''; el.style.setProperty('--pc',p.color);
   const paid=paidText(e.pid,c);
@@ -1445,6 +1479,128 @@ function pumpCards(){
     else el.classList.add('out');
     cardTimers.push(setTimeout(()=>{ el.hidden=true; el.className=''; el.style.transform=''; gotFlash={pid:e.pid,t0:performance.now()}; cardBusy=false; if(g) renderPlayers(); pumpCards(); },480));
   },S.card));
+}
+// ---------- motion: the worker walks to its space, what it gets flies to its owner's panel and the number counts up,
+// bought land flips out of the fog, winter grain goes home and food is eaten, a debt stamp lands, a banner passes when
+// the season changes. Only for the eye: clicks always go through, the computer just waits for it. 건너뛰기 = no motion.
+const MOTION={normal:1,fast:.55,skip:0};
+const RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):null;
+const mf=()=>(RM&&RM.matches)?0:(MOTION[$('speed').value]??1);
+const walkMs=()=>720*mf();
+const RES=['food','grain','wood','stone','sheep','pig','cow'];
+const RIC={food:'res_food',grain:'res_grain',wood:'res_wood',stone:'res_stone',sheep:'animal_sheep',pig:'animal_pig',cow:'animal_cow'};
+const RCOL={food:'#d98b3a',grain:'#e8b730',wood:'#8b5a2b',stone:'#9a9a92',sheep:'#fafafa',pig:'#f2a0b5',cow:'#6b4423'};
+let fxUntil=0, fxGen=0, counts={}, fxRaf=0;
+function fxClear(){ fxGen++; const f=$('fx'); if(f) f.innerHTML=''; counts={}; fxUntil=0; cardHold=0; clearTimeout(cardHoldT); cancelAnimationFrame(fxRaf); }
+function fxSnap(){ const viewer=focusPid(), tiles=new Map(), seen=new Set();
+  g.map.forEach((t,k)=>tiles.set(k,{owner:t.owner,use:t.use,grain:t.grain|0,t:t.t}));
+  g.cells.forEach(([x,y])=>{ if(!g.get(x,y)&&g.vis(viewer,x,y)>=2) seen.add(x+','+y); });
+  return {lab:g.label(),phase:g.phase,viewer,tiles,seen,res:g.players.map(p=>({food:p.food,grain:p.grain,wood:p.wood,stone:p.stone,sheep:p.animals.sheep,pig:p.animals.pig,cow:p.animals.cow,debt:p.debt}))}; }
+// where things are, in stage units
+function sRect(el){ if(!el) return null; const z=zoom(), st=$('stage').getBoundingClientRect(), r=el.getBoundingClientRect(); if(!r.width&&!r.height) return null; return {x:(r.left-st.left)/z,y:(r.top-st.top)/z,w:r.width/z,h:r.height/z}; }
+function cellRect(x,y,grow=0){ const svg=$('map'), m=svg.getScreenCTM&&svg.getScreenCTM(); if(!m) return null; const z=zoom(), st=$('stage').getBoundingClientRect();
+  const pt=(X,Y)=>{ const q=svg.createSVGPoint(); q.x=X; q.y=Y; return q.matrixTransform(m); };
+  const a=pt(x*C,y*C), b=pt((x+1)*C,(y+1)*C); return {x:(a.x-st.left)/z-grow,y:(a.y-st.top)/z-grow,w:(b.x-a.x)/z+grow*2,h:(b.y-a.y)/z+grow*2}; }
+const mid=r=>({x:r.x+r.w/2,y:r.y+r.h/2});
+// the number to show while a counter runs (the panel is redrawn often, so it asks here)
+function cval(k){ const c=counts[k]; if(!c) return null; const now=performance.now(); if(now>=c.t1) return c.to; if(now<=c.t0) return c.from; return Math.round(c.from+(c.to-c.from)*(now-c.t0)/(c.t1-c.t0)); }
+function shownV(pid,r,v){ const c=cval(pid+':'+r); return c==null?v:c; }
+function countUp(pid,r,from,to,t0,t1){ counts[pid+':'+r]={from,to,t0,t1}; cancelAnimationFrame(fxRaf); fxRaf=requestAnimationFrame(tick); }
+function tick(){ const now=performance.now(); let live=false;
+  for(const k in counts){ const c=counts[k], v=cval(k); document.querySelectorAll(`[data-r="${k}"]`).forEach(e=>{ if(e.textContent!==String(v)) e.textContent=v; });
+    if(now>=c.t1){ delete counts[k]; bumpAt(k); } else live=true; }
+  if(live) fxRaf=requestAnimationFrame(tick); }
+function bumpAt(k){ const [pid,r]=k.split(':'); const e=document.querySelector(`[data-r="${k}"]`); const box=e?e.closest('.st,.oline'):$('others').querySelector(`[data-view="${pid}"]`); bump(box); }
+function bump(box){ if(!box) return; box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); box.addEventListener('animationend',()=>box.classList.remove('bump'),{once:true}); }
+// where a player's thing lives on the right: the number box when it's the one shown big, else their line
+function resTarget(pid,r){ const e=document.querySelector(`#me [data-r="${pid}:${r}"]`); if(e) return e.closest('.st'); return $('others').querySelector(`[data-view="${pid}"]`)||$('me'); }
+function fxEl(cls,html){ const e=document.createElement('div'); e.className='fx '+cls; e.innerHTML=html; $('fx').appendChild(e); return e; }
+function fxRun(e,frames,dur,delay=0,easing='linear'){ const a=e.animate(frames,{duration:Math.max(1,dur),delay,easing,fill:'both'}); const gen=fxGen; a.onfinish=()=>e.remove(); a.oncancel=()=>e.remove(); return a; }
+const resIcon=r=>ART?`<img src="art/${RIC[r]}.png" alt="">`:`<i style="background:${RCOL[r]}"></i>`;
+const at=(x,y,s=1,extra='')=>`translate(${x}px,${y}px) translate(-50%,-50%) scale(${s})${extra}`;
+// one icon on a curved path
+function fly(r,a,b,delay,dur){ const e=fxEl('fly',resIcon(r)); const cx=(a.x+b.x)/2, cy=Math.min(a.y,b.y)-50-Math.abs(a.x-b.x)*.15; const fr=[];
+  for(let i=0;i<=10;i++){ const t=i/10, u=1-t; const x=u*u*a.x+2*u*t*cx+t*t*b.x, y=u*u*a.y+2*u*t*cy+t*t*b.y; fr.push({transform:at(x,y,t<.5?.55+t*1.3:1.2-(t-.5)*1.0),opacity:i===0?0:i===10?.85:1,offset:t}); }
+  fxRun(e,fr,dur,delay,'ease-in-out'); }
+// a "+2" or "−1" that rises from a spot
+function chip(r,n,box,delay){ const R=sRect(box); if(!R||!n) return; const e=fxEl('chip'+(n<0?' minus':''),`${resIcon(r)}${n>0?'+':'−'}${Math.abs(n)}`);
+  const x=R.x+R.w-18, y=R.y+R.h/2; const k=mf();
+  fxRun(e,[{transform:at(x,y,.6),opacity:0},{transform:at(x,y-14,1.1),opacity:1,offset:.2},{transform:at(x,y-22,1),opacity:1,offset:.75},{transform:at(x,y-34,.9),opacity:0}],1100*Math.max(.6,k),delay,'ease-out'); }
+function walker(pid,a,b,delay,dur){ const e=fxEl('walker',ART?`<img src="art/worker_${WCOL[pid]}.png" alt="">`:`<i style="background:${COLORS[pid]}"></i>`); const fr=[], N=12;
+  for(let i=0;i<=N;i++){ const t=i/N, x=a.x+(b.x-a.x)*t, hop=i%2?9:0, y=a.y+(b.y-a.y)*t-hop-Math.sin(t*Math.PI)*24; const s=t<.15?.6+t*4:t>.9?1.2-(t-.9)*2:1.2;
+    fr.push({transform:at(x,y,s,` rotate(${i===0||i===N?0:i%2?7:-7}deg)`),opacity:i===0?.3:1,offset:t}); }
+  fxRun(e,fr,dur,delay); }
+function ring(R,color,delay,dur){ if(!R) return; const e=fxEl('ring',''); e.style.setProperty('--pc',color); e.style.width=R.w+'px'; e.style.height=R.h+'px'; const c=mid(R);
+  fxRun(e,[{transform:at(c.x,c.y,.7),opacity:0},{transform:at(c.x,c.y,1),opacity:1,offset:.3},{transform:at(c.x,c.y,1.25),opacity:0}],dur,delay,'ease-out'); }
+const fogHtml=()=>ART?`<img src="art/over_fog.png" alt="">`:'<i class="fogsq"></i>';
+// bought land: the fog card turns over and shows the land
+function flipTile(x,y,delay,dur){ const R=cellRect(x,y,1.5), t=g.get(x,y); if(!R||!t) return;
+  const e=fxEl('flip',`<div>${fogHtml()}</div><div class="card"><div class="f">${fogHtml()}</div><div class="b"><svg viewBox="${x*C} ${y*C} ${C} ${C}" preserveAspectRatio="none">${tileSVG(t,x,y)}</svg></div></div>`);
+  Object.assign(e.style,{width:R.w+'px',height:R.h+'px',transform:`translate(${R.x}px,${R.y}px)`});
+  const card=e.querySelector('.card');
+  card.animate([{transform:'rotateY(0) scale(1)'},{transform:'rotateY(90deg) scale(1.18)',offset:.5},{transform:'rotateY(180deg) scale(1)'}],{duration:dur,delay,easing:'ease-in-out',fill:'both'});
+  fxRun(e,[{opacity:1},{opacity:1}],dur+40,delay);
+  ring(R,COLORS[t.owner]||'#e8b730',delay+dur*.85,650*Math.max(.6,mf())); }
+function fogLift(x,y,delay,dur){ const R=cellRect(x,y,1.5); if(!R) return; const e=fxEl('fog',fogHtml()); Object.assign(e.style,{width:R.w+'px',height:R.h+'px'}); const c=mid(R);
+  fxRun(e,[{transform:at(c.x,c.y,1),opacity:1},{transform:at(c.x,c.y-4,1.05),opacity:1,offset:.25},{transform:at(c.x+6,c.y-12,1.35),opacity:0}],dur,delay,'ease-out'); }
+const SEASON_ART=['season_spring','season_summer','season_autumn','season_winter'];
+function banner(delay,dur){ const box=sRect($('mapbox')); if(!box) return; const s=g.phase==='winter'?3:g.season;
+  const sub=g.phase==='winter'?'거두고 먹이는 철':g.season===0&&g.year>1?(g.year===g.o.years?'마지막 해':'새해'):g.year===1&&g.season===0?'시작':'';
+  const e=fxEl('banner s'+s,`${ART?`<img src="art/${SEASON_ART[s]}.png" alt="">`:''}<b>${esc(g.label())}</b>${sub?`<small>${sub}</small>`:''}`);
+  const c=mid(box), y=box.y+Math.min(box.h*.16,80), w=box.w*.6;
+  fxRun(e,[{transform:at(c.x-w*.75,y,.9),opacity:0},{transform:at(c.x-12,y,1),opacity:1,offset:.22},{transform:at(c.x+12,y,1),opacity:1,offset:.75},{transform:at(c.x+w*.75,y,.9),opacity:0}],dur,delay,'ease-in-out'); }
+// debt: a red stamp lands in the middle of the map, then flies to that player
+function stamp(pid,n,delay,dur){ const box=sRect($('mapbox')); if(!box) return; const p=g.players[pid];
+  const e=fxEl('stamp',`${ART?`<img src="art/icon_debt.png" alt="">`:''}<b>빚 +${n}장</b><small><i style="background:${p.color}"></i>${esc(p.name)} · 음식이 모자라요</small>`);
+  const c=mid(box), T=sRect(focusPid()===pid?$('me'):$('others').querySelector(`[data-view="${pid}"]`)||$('me')), t=T?mid(T):c;
+  fxRun(e,[{transform:at(c.x,c.y,2.6,' rotate(-4deg)'),opacity:0},{transform:at(c.x,c.y,.95,' rotate(-12deg)'),opacity:1,offset:.16},{transform:at(c.x,c.y,1,' rotate(-12deg)'),opacity:1,offset:.7},{transform:at(t.x,t.y,.25,' rotate(-12deg)'),opacity:.2}],dur,delay,'ease-out');
+  const mb=$('mapbox'); setTimeout(()=>{ mb.animate([{transform:'none'},{transform:'translate(5px,3px)'},{transform:'translate(-4px,-2px)'},{transform:'translate(2px,1px)'},{transform:'none'}],{duration:260}); },delay+dur*.16);
+  setTimeout(()=>{ bump(focusPid()===pid?$('me'):$('others').querySelector(`[data-view="${pid}"]`)); },delay+dur); }
+function fxPlay(ev){
+  const k=mf(), s=ev.fx; if(!k||!s||!g||$('game').hidden) return;
+  const now=performance.now(); let t=0, end=0; const W=walkMs(), FLY=620*k, STAG=110*k;
+  const placedBy={}; ev.places.forEach(e=>placedBy[e.pid]=e.id);
+  // 1. worker walks from its row to the space
+  ev.places.forEach(e=>{ const sp=$('board').querySelector(`[data-space="${e.id}"]`); if(!sp) return;
+    const row=$('crew').children[e.pid], slot=row&&row.querySelector('.ws')&&row.querySelector('.ws').children[g.left[e.pid]|0];
+    const a=sRect(slot||row), who=sp.querySelector('.whoimg,.who'), b=sRect(who||sp); if(!a||!b) return;
+    walker(e.pid,mid(a),mid(b),0,W); end=Math.max(end,W); });
+  const tRes=ev.places.length?W*.92:0;
+  // 2. land bought flips, fog around it lifts, worked land glows
+  const flipD=640*k; let nf=0; const fresh=new Set();
+  g.map.forEach((tl,key)=>{ const b=s.tiles.get(key); if(tl.owner<0||tl.t==='house'||tl.t==='well') return;
+    if(!b||b.owner!==tl.owner){ fresh.add(key); flipTile(tl.x,tl.y,nf*160*k,flipD); end=Math.max(end,nf*160*k+flipD+200*k); nf++; }
+    else if(b.use!==tl.use||(tl.grain|0)>b.grain){ ring(cellRect(tl.x,tl.y),COLORS[tl.owner],tRes,800*k); } });
+  if(focusPid()===s.viewer){ let i=0; g.cells.forEach(([x,y])=>{ const kk=x+','+y; if(g.get(x,y)||fresh.has(kk)||s.seen.has(kk)) return; if(g.vis(s.viewer,x,y)>=2){ fogLift(x,y,(nf?flipD*.55:0)+i*45*k,700*k); i++; } }); }
+  // 3. what each player got or paid
+  const harvest={}; // fields that lost grain: winter took it home
+  s.tiles.forEach((b,key)=>{ const tl=g.map.get(key); if(tl&&tl.owner>=0&&tl.owner===b.owner&&tl.use==='field'&&(tl.grain|0)<b.grain){ (harvest[tl.owner]=harvest[tl.owner]||[]).push(tl); } });
+  const turned=s.lab!==g.label()&&(g.phase==='work'||g.phase==='winter');
+  let tGain=tRes; const later=[];
+  g.players.forEach((p,pid)=>{ const b=s.res[pid]; const nowR={food:p.food,grain:p.grain,wood:p.wood,stone:p.stone,sheep:p.animals.sheep,pig:p.animals.pig,cow:p.animals.cow};
+    let j=0;
+    RES.forEach(r=>{ const d=nowR[r]-b[r]; if(!d) return; const box=resTarget(pid,r);
+      if(d<0){ if(g.phase==='winter'&&r==='food'){ later.push({kind:'eat',pid,n:-d,box}); return; } chip(r,d,box,0); return; }
+      if(r==='grain'&&harvest[pid]&&g.phase==='winter'){ later.push({kind:'harvest',pid,n:d,box,from:b[r]}); return; }
+      const sp=placedBy[pid]!=null&&$('board').querySelector(`[data-space="${placedBy[pid]}"]`);
+      const A=sp?sRect(sp):null, B=sRect(box);
+      if(A&&B){ const n=Math.min(d,5), st=tRes+j*90*k; for(let i=0;i<n;i++) fly(r,mid(A),mid(B),st+i*STAG,FLY); const done=st+(n-1)*STAG+FLY;
+        countUp(pid,r,b[r],nowR[r],st+FLY*.8+now,done+now); chip(r,d,box,done-80*k); end=Math.max(end,done); j++; }
+      else { countUp(pid,r,b[r],nowR[r],now+tRes,now+tRes+300*k); chip(r,d,box,tRes); end=Math.max(end,tRes+300*k); }
+    }); });
+  // 4. season changes: a banner passes; in winter grain goes home and food is eaten
+  let tw=end?end+80*k:0;
+  if(turned){ const BD=1500*k; banner(tw,BD); end=Math.max(end,tw+BD*.8); tw+=BD*.55; }
+  let tEat=tw;
+  later.filter(l=>l.kind==='harvest').forEach(l=>{ const p=g.players[l.pid], H=cellRect(p.hx,p.hy); let i=0;
+    harvest[l.pid].forEach(f=>{ const F=cellRect(f.x,f.y); if(F&&H){ fly('grain',mid(F),mid(H),tw+i*STAG,FLY); i++; } });
+    const done=tw+Math.max(0,i-1)*STAG+FLY; ring(H,p.color,done-100*k,600*k); countUp(l.pid,'grain',l.from,l.from+l.n,now+done-150*k,now+done+250*k); chip('grain',l.n,l.box,done); tEat=Math.max(tEat,done+150*k); end=Math.max(end,done+250*k); });
+  later.filter(l=>l.kind==='eat').forEach(l=>{ const p=g.players[l.pid], H=cellRect(p.hx,p.hy), B=sRect(l.box); chip('food',-l.n,l.box,tEat);
+    if(H&&B){ const n=Math.min(l.n,5); for(let i=0;i<n;i++) fly('food',mid(B),mid(H),tEat+i*STAG,FLY); end=Math.max(end,tEat+(n-1)*STAG+FLY); } });
+  // 5. debt stamp
+  let tD=end?end+60*k:0; const SD=1700*k;
+  g.players.forEach((p,pid)=>{ const d=p.debt-s.res[pid].debt; if(d>0){ stamp(pid,d,tD,SD); tD+=SD*.75; end=Math.max(end,tD+SD*.25); } });
+  fxUntil=Math.max(fxUntil,now+end);
 }
 function renderCrew(){
   const el=$('crew'), P=g.pending, work=g.phase==='work';
@@ -1859,7 +2015,7 @@ function renderBoard(){
   $('board').style.gridTemplateRows=`repeat(${Math.max(6,Math.ceil(g.spaces.length/2))},minmax(0,1fr))`;
   $('board').innerHTML=g.spaces.map(s=>{ const occ=g.phase==='work'?g.occupied[s.id]:null; const can=myTurn&&P.options.includes(s.id);
     const [gain]=spaceView(s,pid); let cls=can?'can':occ!=null?'taken':myTurn?'no':''; let sty=occ!=null?`--pc:${COLORS[occ]};`:'';
-    const f=flash[s.id]; if(f){ const el=performance.now()-f.t0; if(el>=FLASH_MS||f.pid!==occ) delete flash[s.id]; else { cls+=' just'; sty+=`animation-delay:-${el|0}ms;--ad:-${el|0}ms;`; } }
+    const f=flash[s.id]; if(f){ const el=performance.now()-f.t0; if(el>=FLASH_MS||f.pid!==occ) delete flash[s.id]; else { cls+=' just'+(el<0?' walkin':''); sty+=`animation-delay:${-(el|0)}ms;--ad:${-(el|0)}ms;`; } }
     const who=occ!=null?(ART?`<img class="whoimg" src="art/worker_${WCOL[occ]}.png" alt="${esc(g.players[occ].name)} 일꾼">`:`<i class="who" style="background:${COLORS[occ]}"></i>`):'';
     return `<button class="sp ${cls}" style="${sty}" data-space="${s.id}" data-pop="space:${s.id}" aria-disabled="${!can}">${ART?`<img class="spi" src="art/space_${s.id}.png" alt="">`:'<span></span>'}<b>${s.name}</b><span class="sp-gain">${fxh(gain)}</span>${who}<span class="info" data-info aria-hidden="true">i</span></button>`; }).join('');
   fitBoard();
@@ -1921,18 +2077,18 @@ function focusPid(){ if(viewPid!=null) return viewPid; const P=g.pending;
 function renderPlayers(){
   const f=focusPid(); const p=g.players[f]; const sc=g.score(p.id); const pend=p.pendingWorkers;
   const left=g.phase==='work'&&g.left[p.id]!=null?g.left[p.id]:null;
-  const st=(icn,n,lbl)=>`<div class="st">${ic(icn)}<b>${n}</b><span>${lbl}</span></div>`;
+  const st=(icn,n,lbl,r)=>r?`<div class="st">${ic(icn)}<b data-r="${p.id}:${r}">${shownV(p.id,r,n)}</b><span>${lbl}</span></div>`:`<div class="st">${ic(icn)}<b>${n}</b><span>${lbl}</span></div>`;
   const slots=[...p.played.map(id=>cardMini(id,false)),...p.hand.map(id=>cardMini(id,true))];
   while(slots.length<6) slots.push('<div class="mc empty">빈 자리</div>');
   $('me').style.borderTopColor=p.color;
   const gotEl=gotFlash&&performance.now()-gotFlash.t0<1000?gotFlash:null; const gotIs=q=>!!(gotEl&&gotEl.pid===q), gotSty=q=>gotIs(q)?`--pc:${COLORS[q]};animation-delay:-${(performance.now()-gotEl.t0)|0}ms;`:'';
   $('me').classList.toggle('got',!!(gotEl&&gotEl.pid===p.id)); $('me').style.setProperty('--pc',p.color); $('me').style.animationDelay=gotEl&&gotEl.pid===p.id?`-${(performance.now()-gotEl.t0)|0}ms`:'';
   $('me').innerHTML=`<div class="pl-h"><i class="dot" style="background:${p.color}"></i><span class="pl-name">${esc(p.name)}</span>${p.human?'':'<span class="hint">컴퓨터</span>'}${g.first===p.id?`<span class="badge">첫 차례</span>`:''}${viewPid!=null?'<button data-back style="min-height:26px;padding:0 8px;font-size:12px">내 것 보기</button>':''}<span class="pl-score">${ic('icon_score')}${sc.total}점</span></div>
-    <div class="stats">${st('res_food',p.food,'음식')}${st('res_grain',p.grain,'곡식')}${st('res_wood',p.wood,'나무')}${st('res_stone',p.stone,'돌')}${st('worker_'+WCOL[p.id],left!=null?`${left}/${p.workers}`:p.workers,left!=null?'남은 일꾼':'일꾼')}${st('icon_room',p.rooms,'방')}${st('animal_sheep',p.animals.sheep,'양')}${st('animal_pig',p.animals.pig,'돼지')}${st('animal_cow',p.animals.cow,'소')}</div>
+    <div class="stats">${st('res_food',p.food,'음식','food')}${st('res_grain',p.grain,'곡식','grain')}${st('res_wood',p.wood,'나무','wood')}${st('res_stone',p.stone,'돌','stone')}${st('worker_'+WCOL[p.id],left!=null?`${left}/${p.workers}`:p.workers,left!=null?'남은 일꾼':'일꾼')}${st('icon_room',p.rooms,'방')}${st('animal_sheep',p.animals.sheep,'양','sheep')}${st('animal_pig',p.animals.pig,'돼지','pig')}${st('animal_cow',p.animals.cow,'소','cow')}</div>
     <div class="pl-land">땅 <b>${g.land(p.id).length}</b> · 밭 <b>${g.fields(p.id).length}</b> · 목장 <b>${g.pastures(p.id).length}</b>${g.o.storeBase>0?` · 곳간 <b>${g.stored(p)}</b>/${g.storeCap(p)}칸`:''}${pend?` · 새 식구 ${pend}`:''}${p.debt?` · <span class="debt">빚 ${p.debt}장</span>`:''}${(p.bigs.length||p.church)?` · ${[...p.bigs.map(id=>BIG[id].name),p.church?`성당 ${p.church}번`:''].filter(Boolean).join('·')}`:''}</div>
     <h4 class="sec">카드 <span>내려놓은 ${p.played.length}장 · 손에 ${p.hand.length}장 (점선)</span></h4><div class="mcs">${slots.join('')}</div>`;
   $('others').innerHTML=g.players.filter(q=>q.id!==f).map(q=>{ const s2=g.score(q.id);
-    return `<button class="oline${gotIs(q.id)?' got':''}" style="border-left-color:${q.color};${gotSty(q.id)}" data-view="${q.id}"><span class="nm"><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}</span><span>점수 <b>${s2.total}</b></span><span>음식 <b>${q.food}</b>/${g.winterOutlook(q.id).need}</span><span>땅 <b>${g.land(q.id).length}</b></span>${q.debt?`<span style="color:var(--accent)">빚 <b>${q.debt}</b></span>`:''}<span class="more">보기</span></button>`; }).join('');
+    return `<button class="oline${gotIs(q.id)?' got':''}" style="border-left-color:${q.color};${gotSty(q.id)}" data-view="${q.id}"><span class="nm"><i class="dot" style="background:${q.color}"></i> ${esc(q.name)}</span><span>점수 <b>${s2.total}</b></span><span>음식 <b data-r="${q.id}:food">${shownV(q.id,'food',q.food)}</b>/${g.winterOutlook(q.id).need}</span><span>땅 <b>${g.land(q.id).length}</b></span>${q.debt?`<span style="color:var(--accent)">빚 <b>${q.debt}</b></span>`:''}<span class="more">보기</span></button>`; }).join('');
 }
 $('others').addEventListener('click',e=>{ const b=e.target.closest('[data-view]'); if(b){ viewPid=+b.dataset.view; render(); } });
 $('me').addEventListener('click',e=>{ if(e.target.closest('[data-back]')){ viewPid=null; render(); } });
@@ -2010,7 +2166,7 @@ function showSim(st,n){
   ${rows.map(r=>`<tr><td>${r.c.name}</td><td>${r.c.kind==='skill'?'재주':'도구'}</td><td>${r.sc==null?'-':f(r.sc)}</td><td><div class="bar" style="width:${r.sc==null?0:Math.max(3,(r.sc-min+0.5)/(max-min+0.5)*100)}%;background:${r.sc!=null&&r.sc>=mean?'var(--head)':'var(--wheat)'}"></div></td><td>${r.win==null?'-':Math.round(r.win*100)+'%'}</td><td>${Math.round(r.rate*100)}%</td></tr>`).join('')}
   </tbody></table></div>`;
 }
-window.__farm={get g(){return g;}}; window.__send=a=>send(a);
+window.__farm={get g(){return g;}, get fxUntil(){return fxUntil;}}; window.__send=a=>send(a);
 }
 </script>
 </body>
