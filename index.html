@@ -347,6 +347,32 @@ html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
 .tv-how{max-height:calc(100vh - 30vh - 60px);overflow:auto}
 .tv-how ol{margin:8px 0 0;padding-left:22px;font-size:14px}
 .tv-how li{margin:3px 0}
+.tv-introbtn{width:100%;margin-top:clamp(8px,1.4vh,12px);min-height:40px;display:flex;align-items:center;justify-content:center;gap:8px;padding:4px 12px;background:#fff8e6;color:#3b2a14;border:3px solid #5b3a1a;border-radius:12px;box-shadow:0 3px 0 #5b3a1a;font-family:Jua,"Noto Sans KR",sans-serif;font-size:19px}
+.tv-introbtn small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:#6a4a1c}
+.tv-introbtn:hover{background:#fff;border-color:#5b3a1a}
+.tv-introbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #5b3a1a}
+/* ---------- 30-second intro: four panels, picture + two lines each */
+.tv-stack.wide{width:min(820px,96vw)}
+.tv-stack.wide .tv-sign{width:min(100%,calc(16vh * 960 / 447))}
+html:not(.art) .tv-stack.wide .tv-sign{width:min(100%,calc(13vh * 3.1))}
+.in-top{display:flex;align-items:center;gap:8px}
+.in-step{font-size:13px;font-weight:700;color:#6a4a1c;background:#fff8e6;border:2px solid #b08a3a;border-radius:999px;padding:0 10px}
+.in-top .tv-link{margin-left:auto}
+.in-slide h2{font-size:clamp(22px,3.4vh,28px);text-align:center;margin:2px 0 8px}
+.in-pic{height:clamp(120px,calc(100vh - 16vh - 330px),360px);display:flex;justify-content:center;align-items:center;gap:clamp(6px,1.5vw,16px)}
+.in-pic figure{margin:0;height:100%;display:flex;flex-direction:column;align-items:center;min-width:0}
+.in-pic img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border:3px solid #5b3a1a;border-radius:10px;box-shadow:0 3px 0 #5b3a1a55;background:#fff}
+.in-pic figure img{flex:1 1 auto;max-height:calc(100% - 22px)}
+.in-pic figcaption{font-size:13px;font-weight:700;color:#5a4526;line-height:22px;white-space:nowrap}
+.in-arrow{font-family:Jua,sans-serif;font-size:30px;color:#5b3a1a;flex:none}
+.in-txt{margin:10px 2px 0;font-size:15px;line-height:1.5;color:#3b2a14;text-align:center}
+.in-txt+.in-txt{margin-top:2px;color:#5a4526;font-size:14px}
+.in-nav{display:flex;gap:10px;align-items:center;margin-top:12px}
+.in-nav .tv-btn{flex:1}
+.in-nav .tv-btn span{font-size:clamp(19px,3vh,24px)}
+.in-dots{display:flex;gap:6px;justify-content:center;flex:none;padding:0 4px}
+.in-dots button{width:13px;height:13px;min-height:0;padding:0;border-radius:50%;border:2px solid #5b3a1a;background:#fff8e6}
+.in-dots button[aria-current=true]{background:#5b3a1a}
 @media (prefers-reduced-motion:reduce){.tv-btn,.fm-fig{transition:none}}
 @media (max-width:520px){.tv-stack{padding-top:50px}.farmers{grid-template-columns:repeat(2,1fr)}.fm-fig{height:150px}}
 #labView .sethead button{background:#fff8e6;color:#3b2a14}
@@ -410,6 +436,7 @@ html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
         <button class="tv-btn" id="newBtn"><span>새 게임</span><small>누가 할지 고르고 시작해요</small></button>
         <button class="tv-btn" id="tutStart1"><span>안내 받으며 시작</span><small>컴퓨터 1명과, 첫 해는 할 일을 짚어 줘요</small></button>
       </div>
+      <button class="tv-introbtn" id="introBtn">게임 소개 <small>그림 4장 · 30초면 봐요</small></button>
       <div class="tv-foot"><button class="tv-link" id="howBtn">규칙 한눈에 보기</button><button class="tv-link" id="dropSave" hidden>하던 판 지우기</button></div>
     </div>
     <div class="tv-board" id="tSeats" hidden>
@@ -420,6 +447,35 @@ html:not(.art) .tv-signtxt{left:4%;right:4%;top:6%;bottom:8%}
       <p class="numnote" id="numNote" hidden></p>
       <p class="numnote" id="seatWarn" hidden>새 게임을 시작하면 하던 판은 지워져요.</p>
       <div class="tv-row"><button class="tv-small" id="seatBack">뒤로</button><button class="tv-btn tv-go main" id="startBtn"><span>게임 시작</span></button></div>
+    </div>
+    <div class="tv-board" id="tIntro" hidden aria-roledescription="소개 그림" aria-live="polite">
+      <div class="in-top"><span class="in-step" id="inStep">1 / 4</span><button class="tv-link" id="inSkip">건너뛰기</button></div>
+      <div class="in-slide" data-n="0">
+        <h2>안개 속에서 내 땅을 넓혀요</h2>
+        <div class="in-pic"><figure><img src="art/intro_map1.jpg" alt="첫 해 겨울의 지도: 집 둘레 몇 칸만 내 땅이고 나머지는 안개" loading="lazy"><figcaption>첫 해 겨울</figcaption></figure><span class="in-arrow" aria-hidden="true">→</span><figure><img src="art/intro_map5.jpg" alt="마지막 해의 지도: 빨강과 파랑 땅이 넓게 퍼지고 안개가 많이 걷힘" loading="lazy"><figcaption id="inLastYr">마지막 해</figcaption></figure></div>
+        <p class="in-txt">가운데 우물 옆 집에서 시작해요. 내 땅 바로 옆 칸을 하나씩 가져와 농장을 넓히면, 그 둘레의 안개가 걷혀요.</p>
+        <p class="in-txt">2~4명이 지도 하나를 같이 써요. 좋은 자리는 먼저 가져가는 사람 것이에요.</p>
+      </div>
+      <div class="in-slide" data-n="1" hidden>
+        <h2>봄·여름·가을: 일꾼을 일터에 보내요</h2>
+        <div class="in-pic"><img src="art/intro_work.jpg" alt="마을 일터판: 빨강과 파랑 일꾼이 씨 뿌리기, 나무하기, 가축 시장 칸에 가 있음" loading="lazy"></div>
+        <p class="in-txt">돌아가며 일꾼을 1명씩 일터 칸에 보내 밭을 갈고, 씨를 뿌리고, 가축을 데려와요. 먼저 간 칸은 그 철에 다른 사람이 못 가요.</p>
+        <p class="in-txt">처음에 고른 재주·도구 카드가 덤을 줘요. 어떤 카드를 엮느냐가 내 농사법이 돼요.</p>
+      </div>
+      <div class="in-slide" data-n="2" hidden>
+        <h2>겨울: 식구를 먹여요</h2>
+        <div class="in-pic"><img src="art/intro_winter.jpg" alt="겨울 화면: 음식 4개가 필요한데 2개뿐이라 2개가 모자람" loading="lazy"></div>
+        <p class="in-txt" id="inWinter1"></p>
+        <p class="in-txt" id="inWinter2"></p>
+      </div>
+      <div class="in-slide" data-n="3" hidden>
+        <h2 id="inEndHead">마지막 겨울이 지나면 점수를 세요</h2>
+        <div class="in-pic"><img src="art/intro_end.jpg" alt="결과 화면: 1등과 2등의 점수와 누가 왜 이겼는지 한 줄 설명" loading="lazy"></div>
+        <p class="in-txt" id="inScore"></p>
+        <p class="in-txt">끝나면 누가 어디서 점수를 땄는지 보여 줘요. 처음이라면 첫 해 동안 할 일을 짚어 주는 판으로 해 보세요.</p>
+      </div>
+      <div class="in-nav" id="inNav"><button class="tv-small" id="inPrev">이전</button><div class="in-dots" id="inDots"></div><button class="tv-btn main" id="inNext"><span>다음</span></button></div>
+      <div class="in-nav" id="inEndRow" hidden><button class="tv-small" id="inPrev2">이전</button><button class="tv-btn main" id="inGuided"><span>안내 받으며 시작</span></button><button class="tv-btn" id="inNew"><span>새 게임</span></button></div>
     </div>
     <div class="tv-board tv-how" id="howto" hidden>
       <h2>이렇게 해요</h2>
@@ -1396,8 +1452,26 @@ function storeText(s){ return s.storeBase>0?`곳간: 겨울을 넘길 때 곡식
 function bigText(s){ return s.bigBuild?`${s.bigYear}년째부터 "큰 공사" 칸이 열려요. 돌집(돌 ${s.houseStone}, ${s.housePts}점), 방앗간(나무 ${s.millWood}, 1점 + 게임 끝에 곳간 곡식 3개마다 1점, 4점까지)은 한 번씩, 성당 보태기(곡식·나무·돌 아무거나 5개, 2점)는 여러 번 할 수 있어요.`:''; }
 function showLab(lab){ $('titleView').hidden=lab; $('labView').hidden=!lab; if(lab) $('labBack').focus(); else { numNote(); tvPage('menu'); } scrollTo(0,0); }
 $('labBtn').onclick=()=>showLab(true); $('labBack').onclick=()=>showLab(false);
-function tvPage(n,quiet){ ['tMenu','tSeats','howto'].forEach(id=>$(id).hidden=id!==({menu:'tMenu',seats:'tSeats',how:'howto'})[n]);
-  if(n==='seats'){ farmersUI(); numNote(); } if(quiet) return; const f=n==='menu'?document.querySelector('#tMenu .tv-btn.main'):n==='seats'?$('startBtn'):$('howBack'); f&&f.focus({preventScroll:true}); }
+function tvPage(n,quiet){ ['tMenu','tSeats','howto','tIntro'].forEach(id=>$(id).hidden=id!==({menu:'tMenu',seats:'tSeats',how:'howto',intro:'tIntro'})[n]);
+  document.querySelector('#titleView .tv-stack').classList.toggle('wide',n==='intro');
+  if(n==='seats'){ farmersUI(); numNote(); } if(n==='intro'){ introText(); introGo(0); } if(quiet) return; const f=n==='menu'?document.querySelector('#tMenu .tv-btn.main'):n==='seats'?$('startBtn'):n==='intro'?$('inNext'):$('howBack'); f&&f.focus({preventScroll:true}); }
+// ---- 30-second intro: rule numbers come from the current settings, so they follow the lab and later balance changes
+let inAt=0; const IN_N=4;
+function introText(){ const s=readSettings(), f=s.foodPerWorker, cold=s.coldYear>0&&s.coldFood>0;
+  $('inWinter1').textContent=`가을이 끝나면 밭의 곡식을 거두고, 일꾼 1명당 음식 ${f}개를 내요.${cold?` ${s.coldYear}년째부터는 추워져서 ${f+s.coldFood}개예요.`:''}`;
+  $('inWinter2').textContent=`모자라는 음식 1개마다 빚 카드(-${s.debtPoints}점)를 받아요. 화면 맨 위에 겨울까지 남은 철과 낼 음식이 늘 보여요.`;
+  $('inEndHead').textContent=`${s.years}년째 겨울이 지나면 점수를 세요`; $('inLastYr').textContent=`${s.years}년째 끝`;
+  $('inScore').textContent=`땅·밭·가축·일꾼, 점수가 적힌 도구 카드${s.bigBuild?', 큰 공사':''}가 점수가 되고, 빚 카드는 점수를 깎아요. 가장 높은 사람이 이겨요.`; }
+function introGo(i){ inAt=Math.max(0,Math.min(IN_N-1,i)); const last=inAt===IN_N-1;
+  document.querySelectorAll('#tIntro .in-slide').forEach(el=>el.hidden=+el.dataset.n!==inAt);
+  $('inStep').textContent=`${inAt+1} / ${IN_N}`; $('inPrev').disabled=inAt===0; $('inNav').hidden=last; $('inEndRow').hidden=!last; $('inSkip').hidden=last;
+  $('inDots').innerHTML=Array.from({length:IN_N},(_,k)=>`<button data-k="${k}" aria-label="${k+1}번째 그림"${k===inAt?' aria-current="true"':''}></button>`).join('');
+  const f=last?$('inGuided'):$('inNext'); if(!$('tIntro').hidden&&document.activeElement&&$('tIntro').contains(document.activeElement)) f.focus({preventScroll:true}); }
+$('introBtn').onclick=()=>tvPage('intro'); $('inSkip').onclick=()=>tvPage('menu');
+$('inNext').onclick=()=>introGo(inAt+1); $('inPrev').onclick=()=>introGo(inAt-1); $('inPrev2').onclick=()=>introGo(inAt-1);
+$('inDots').onclick=e=>{ const b=e.target.closest('button[data-k]'); if(b) introGo(+b.dataset.k); };
+$('inGuided').onclick=()=>startGuided(); $('inNew').onclick=()=>tvPage('seats');
+addEventListener('keydown',e=>{ if($('tIntro').hidden||$('titleView').hidden||$('setupView').hidden) return; if(e.key==='ArrowRight'){ introGo(inAt+1); e.preventDefault(); } else if(e.key==='ArrowLeft'){ introGo(inAt-1); e.preventDefault(); } });
 $('newBtn').onclick=()=>tvPage('seats'); $('seatBack').onclick=()=>tvPage('menu'); $('howBtn').onclick=()=>tvPage('how'); $('howBack').onclick=()=>tvPage('menu');
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('setupView').hidden&&!$('titleView').hidden&&$('tMenu').hidden) tvPage('menu'); });
 function numNote(){ const s=readSettings(); const changed=NUMS.filter(([k])=>s[k]!==DEFAULTS[k]).map(([,l])=>l.replace(/ \(.*\)$/,''));
