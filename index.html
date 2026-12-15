@@ -1565,8 +1565,8 @@ let g=null, cfg=null, answers=[], ui={mode:null,pay:'wood'}, botTimer=null, view
 // ---------- setup screen
 // seats: four farmers side by side; seats fill from the left (red first) so colors in the game match the farmers here
 const SEAT_KEY='farmSeats', SEAT_T={h:'사람',b:'컴퓨터',e:'빈자리'};
-const LVS=['easy','normal','hard'], LVNAME={easy:'쉬움',normal:'보통',hard:'어려움'};
-const LVTIP={easy:'쉬움: 눈에 띄는 칸부터 가고, 겨울이 코앞이어야 먹을 걸 챙겨요',normal:'보통: 겨울 먹을거리를 미리 챙겨요',hard:'어려움: 일꾼마다 남은 판을 미리 둬 보고 골라요'};
+const LVS=['easy','normal','hard'], LVNAME={easy:'초급',normal:'중급',hard:'상급'};
+const LVTIP={easy:'초급: 눈에 띄는 칸부터 가고, 겨울이 코앞이어야 먹을 걸 챙겨요',normal:'중급: 겨울 먹을거리를 미리 챙겨요',hard:'상급: 일꾼마다 남은 판을 미리 둬 보고 골라요'};
 let seats=[{t:'h',name:PNAMES[0],lv:'normal'},{t:'b',name:PNAMES[1],lv:'normal'},{t:'e',name:PNAMES[2],lv:'normal'},{t:'e',name:PNAMES[3],lv:'normal'}];
 try{ const sv=JSON.parse(localStorage.getItem(SEAT_KEY)||'null'); if(Array.isArray(sv)&&sv.length===4&&sv.every(s=>s&&'hbe'.includes(s.t))&&sv[0].t!=='e') seats=sv.map((s,i)=>({t:s.t,name:String(s.name||PNAMES[i]).slice(0,8),lv:LVS.includes(s.lv)?s.lv:'normal'})); }catch(e){}
 const saveSeats=()=>{ try{ localStorage.setItem(SEAT_KEY,JSON.stringify(seats)); }catch(e){} };
@@ -1701,6 +1701,12 @@ function after(ev){
 }
 function paidText(pid,c){ for(let i=g.log.length-1;i>=0;i--){ const l=g.log[i]; if(l.pid===pid&&l.text.includes(`「${c.name}」 내려놓음`)){ const m=l.text.match(/\(([^)]*)\)$/); return m?m[1]:''; } } return ''; }
 function endCardShow(){ cardTimers.forEach(clearTimeout); cardTimers=[]; cardQ=[]; cardBusy=false; const el=$('cardshow'); el.hidden=true; el.className=''; el.style.transform=''; }
+// where the card show stands (its centre, in screen-board units): low in the right column, over the record,
+// so it never covers the work spaces, the choice panel or the map
+function cardSpot(el){ const z=zoom(), st=$('stage').getBoundingClientRect(), sd=$('side').getBoundingClientRect();
+  const W=$('stage').offsetWidth, H=$('stage').offsetHeight, w=el.offsetWidth, h=el.offsetHeight;
+  const l=(sd.left-st.left)/z, r=(sd.right-st.left)/z, b=(sd.bottom-st.top)/z;
+  return {x:Math.round(Math.min(W-w/2-6,Math.max(w/2+6,(l+r)/2))), y:Math.round(Math.max(h/2+62,Math.min(H-h/2-6,b-h/2)))}; }
 function pumpCards(){
   if(cardBusy||!cardQ.length||!g) return; const S=speed(); if(!S.card){ cardQ=[]; return; }
   const hold=cardHold-performance.now(); if(hold>0){ clearTimeout(cardHoldT); cardHoldT=setTimeout(pumpCards,hold); return; }
@@ -1708,12 +1714,12 @@ function pumpCards(){
   cardBusy=true; el.className=''; el.style.transform=''; el.style.setProperty('--pc',p.color);
   const paid=paidText(e.pid,c);
   el.innerHTML=`<h3><i class="dot" style="background:${p.color}"></i>${esc(p.name)}: 「${esc(c.name)}」 내려놓음</h3>${cardBig(c.id,'','','div')}<div class="cost">${c.kind==='skill'?'재주 카드':'도구 카드'}${paid?` · 낸 것: ${esc(paid)}`:''}</div>`;
-  el.hidden=false; void el.offsetWidth; el.classList.add('in'); sfx('card');
+  el.hidden=false; const cs=cardSpot(el); el.style.left=cs.x+'px'; el.style.top=cs.y+'px'; void el.offsetWidth; el.classList.add('in'); sfx('card');
   cardTimers.push(setTimeout(()=>{ // fly into that player's spot on the right
     const z=zoom(), st=$('stage').getBoundingClientRect();
     const tgt=focusPid()===e.pid?$('me'):$('others').querySelector(`[data-view="${e.pid}"]`);
     if(tgt){ const r=tgt.getBoundingClientRect(); const tx=((r.left+r.right)/2-st.left)/z, ty=((r.top+r.bottom)/2-st.top)/z;
-      const dx=tx-$('stage').offsetWidth/2, dy=ty-$('stage').offsetHeight/2;
+      const dx=tx-cs.x, dy=ty-cs.y;
       sfx('cardOut'); el.classList.add('out'); el.style.transform=`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.12)`; }
     else el.classList.add('out');
     cardTimers.push(setTimeout(()=>{ el.hidden=true; el.className=''; el.style.transform=''; gotFlash={pid:e.pid,t0:performance.now()}; cardBusy=false; if(g) renderPlayers(); pumpCards(); },480));
@@ -2328,10 +2334,10 @@ function fitBoard(){ const b=$('board'); if(!b||$('game').hidden) return;
   if(!over()&&!gainOver()) return; b.classList.replace('t1','t2'); }
 $('board').addEventListener('click',e=>{ const b=e.target.closest('[data-space]'); if(!b) return;
   if(e.target.closest('[data-info]')||b.getAttribute('aria-disabled')==='true'){ showPop(b,true); return; }
-  send(b.dataset.space); });
+  quietSpace=b.dataset.space; send(b.dataset.space); });
 
 // ---------- popup (hover or click)
-let popTimer=null, popEl=null;
+let popTimer=null, popEl=null, quietSpace=null; // quietSpace: the work space just picked; its info box stays away until the mouse leaves it
 function popHtml(key){
   const [kind,id]=key.split(':');
   if(kind==='card'){ const c=CARD[+id]; const own=g&&g.players.find(p=>p.played.includes(c.id)||p.hand.includes(c.id));
@@ -2358,11 +2364,14 @@ function showPop(el,pin){
 }
 function hidePop(force){ const pop=$('pop'); if(!force&&pop.dataset.pinned) return; clearTimeout(popTimer); pop.hidden=true; pop.dataset.pinned=''; popEl=null; }
 const POPSEL='[data-pop]';
-document.addEventListener('mouseover',e=>{ const el=e.target.closest&&e.target.closest(POPSEL); if(!el||$('game').hidden) return; if(el===popEl) return;
+document.addEventListener('mousemove',e=>{ if(!quietSpace) return; const sp=document.querySelector(`#board .sp[data-space="${quietSpace}"]`); const r=sp&&sp.getBoundingClientRect();
+  if(!r||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom) quietSpace=null; });
+document.addEventListener('mouseover',e=>{ const el=e.target.closest&&e.target.closest(POPSEL); if(!el||$('game').hidden||quietSpace) return; if(el===popEl) return;
   if($('pop').dataset.pinned) return; clearTimeout(popTimer); popTimer=setTimeout(()=>showPop(el,false),220); });
 document.addEventListener('mouseout',e=>{ const el=e.target.closest&&e.target.closest(POPSEL); if(!el) return; if(e.relatedTarget&&el.contains(e.relatedTarget)) return; clearTimeout(popTimer); if(!$('pop').dataset.pinned) hidePop(); });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-popx]')){ hidePop(true); return; }
+  if(!e.target.isConnected) return; // the click already re-drew the screen (e.g. a work space was picked): nothing to pin
   const el=e.target.closest(POPSEL);
   if(el&&!el.closest('#board')){ e.preventDefault(); if(popEl===el&&$('pop').dataset.pinned){ hidePop(true); return; } showPop(el,true); return; }
   if(!e.target.closest('#pop')&&!e.target.closest('#board')) hidePop(true);
